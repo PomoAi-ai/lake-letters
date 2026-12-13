@@ -31,10 +31,12 @@ function shadowMap(renderer, scene, layer, width, size) {
   // Use a single depth pass, including the pedals and the cloth.
   const movingParts=[]
   function include(mesh,wind) {
-    const depth=wind ? new ShaderMaterial({
+    const portrait=['head','locks','drop','ribbons','jaw','lid','lower','iris','smile','crease','brow','bowLip','lipGlow'].includes(mesh.userData.rig)
+    const depth=wind || portrait ? new ShaderMaterial({
       vertexShader:vertex,fragmentShader:'void main(){gl_FragColor=vec4(0.);}',
-      defines:{[wind]:1},uniforms:mesh.material.uniforms,colorWrite:false,side:DoubleSide
+      defines:wind?{[wind]:1}:{},uniforms:mesh.material.uniforms,colorWrite:false,side:DoubleSide
     }) : ink
+    if(portrait)mesh.portraitDepth=depth
     movingParts.push({mesh,depth,surface:null})
   }
   function cast(center, direction) {
@@ -661,7 +663,7 @@ export function lightExhibit(renderer, scene, model, mountains) {
         * MathUtils.smoothstep(top-height,-.12,.09)
     }
     for(const mesh of scenery) mesh.visible = view!=='figure' && mesh.material.uniforms.coverage.value>.001
-    meadow(view,eye)
+    meadow(view,camera)
     petals(view,eye)
     if(view==='figure') return
     // Mirror the boats and arcades about the water plane. Distort in lake coordinates.

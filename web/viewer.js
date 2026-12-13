@@ -6,7 +6,9 @@ import { cycle } from './motion.js'
 import { playback, routeTime } from './player.js'
 import { poses,studioLens,turnPose } from './studio.js'
 import { headStudy } from './head.js'
+import { sculpt } from './portrait/forms.js'
 import closeups from './shots.json'
+import { watchLoading, connectPostcard } from './postcard.js'
 
 const canvas = document.getElementById('scene')
 const poster = document.getElementById('poster')
@@ -23,6 +25,7 @@ const buttons = Array.from(document.querySelectorAll('button'))
 const tabs = buttons.filter(b => b.dataset.view)
 const action = name => document.querySelector('[data-action="'+name+'"]')
 const query = new URLSearchParams(location.search)
+const postcard = window !== parent && query.get('card') === '1'
 
 // The two spans below are measured in scene metres at the focal point.
 // A tall phone screen needs a three-quarter view to keep the full bike in frame.
@@ -155,8 +158,10 @@ async function start() {
     throw new Error('显卡无法编译场景的光影效果。')
   }
 
+  const ultra = query.get('quality')==='high'
+  const highQuality = ultra || (query.get('quality')!=='balanced' && matchMedia('(pointer:fine)').matches)
   const [model, sky] = await Promise.all([
-    readScene(),
+    readScene(highQuality),
     new TextureLoader().loadAsync(skyUrl).catch(()=>{
       throw new Error('无法读取雪山背景。请检查 alps.webp 是否完整后重试。')
     }),
@@ -165,15 +170,13 @@ async function start() {
   const scene = new Scene()
   const camera = new PerspectiveCamera(24,1,.025,3200)
   const lensCamera = camera.clone()
-  const ultra = query.get('quality')==='high'
-  const highQuality = ultra || (query.get('quality')!=='balanced' && matchMedia('(pointer:fine)').matches)
   const controls = new OrbitControls(camera,canvas)
   controls.rotateSpeed = .55
   controls.zoomSpeed = 1.25
   controls.panSpeed = .65
   scene.add(model)
   const stage = lightExhibit(renderer,scene,model,sky)
-  const ride=cycle(model,{highQuality})
+  const ride=cycle(model,{highQuality,sculpt})
   const compose=galleryLens(renderer,scene,lensCamera,controls,highQuality,model.userData.road)
   let heads
   let axis=query.get('axis') ?? 'front'
@@ -221,7 +224,7 @@ async function start() {
     const portrait = !!pose.value
     const inset = (h>460?103:76)+(w<410?40:0)+(portrait?(h>460?64:38):0)
       +(!axes.hidden && w<=960?48:0)
-    const margin = query.get('ui')==='0'?0:Math.min(h*.36,inset)
+    const margin = document.body.classList.contains('embedded') ? 0 : Math.min(h*.36,inset)
     const span = Math.max(framing.height/(1-margin/h),framing.width/aspect)
     camera.fov = 360/Math.PI * Math.atan(span/(2*distance))
     camera.setViewOffset(w,h,0,margin*(portrait?.058:.325),w,h)
@@ -321,7 +324,7 @@ async function start() {
   if(initialPose) {
     window.lakeRide.seek(at===null?poses[initialPose].seconds:Number(at),initialPose)
     if(query.get('autoplay')==='1')window.lakeRide.play()
-  } else if(at!==null)window.lakeRide.seek(Number(at))
+  } else if(Number(at)>0)window.lakeRide.seek(Number(at))
   new ResizeObserver(size).observe(canvas)
   controls.addEventListener('change',()=>{
     if(!axes.hidden) {
@@ -341,6 +344,10 @@ async function start() {
   buttons.forEach(b => b.disabled = false)
   poster.hidden = true
   status.hidden = true
+  if (postcard) connectPostcard({action, fit(expanded) {
+    if (!expanded) choose('ride')
+    else { lens(canvas.clientWidth, canvas.clientHeight); draw() }
+  }})
   window.dispatchEvent(new Event('lake-ready'))
 }
 
@@ -348,7 +355,11 @@ canvas.addEventListener('webglcontextlost',event=>{
   event.preventDefault()
   fail('浏览器释放了显卡资源，请重新载入作品。')
 })
-if(query.get('ui')==='0') {
+if (postcard) {
+  document.body.classList.add('postcard')
+  watchLoading(status)
+}
+if(postcard || query.get('ui')==='0') {
   document.body.classList.add('embedded')
   toggleInterface()
 }

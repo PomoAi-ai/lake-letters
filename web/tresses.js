@@ -1,5 +1,3 @@
-import { DataTexture, NearestFilter, RGBAIntegerFormat, UnsignedShortType } from 'three'
-
 // Keep the texture within the scene's 4096-pixel shadow-map budget.
 export const strandsPerRow=16
 
@@ -31,8 +29,8 @@ function soften(points,work,mask,angleLimit) {
 // Build the rest paths once. The texture holds 3D offsets from the guide
 // at 4 micrometre resolution, plus the fraction of arc length. All wind,
 // orientation, coverage and lighting are still evaluated per frame.
-export function strandPaths(guides,fibres,count,long) {
-  const {width,data}=guides.image
+function strandPaths(guides,fibres,count,long) {
+  const {width,data}=guides
   const steps=width-1, row=width*4
   const height=Math.ceil(count/strandsPerRow)
   const packed=new Uint16Array(row*strandsPerRow*height)
@@ -81,8 +79,65 @@ export function strandPaths(guides,fibres,count,long) {
       packed[offset+3]=Math.round(lengths[j]*65535/lengths[steps])
     }
   }
-  const texture=new DataTexture(packed,width*strandsPerRow,height,RGBAIntegerFormat,UnsignedShortType)
-  texture.magFilter=texture.minFilter=NearestFilter
-  texture.needsUpdate=true
-  return texture
+  return {data:packed,width:width*strandsPerRow,height}
+}
+
+function frameAtlas(guides,steps){
+  const stride=steps+1
+  const data=new Float32Array(guides.length*stride*16)
+  for(let n=0;n<guides.length;n++){
+    const [,tone,depth,,points]=guides[n]
+    for(let j=0;j<=steps;j++){
+      const f=(points.length-1)*j/steps
+      const i=Math.min(Math.floor(f),points.length-2), u=f-i
+      const a=points[Math.max(0,i-1)], b=points[i], c=points[i+1], d=points[Math.min(i+2,points.length-1)]
+      const k=(n*4*stride+j)*4
+      for(let z=0;z<9;z++){
+        const h=k+4*stride*Math.floor(z/3)+z%3
+        data[h]=b[z]+.5*u*(c[z]-a[z]+u*(2*a[z]-5*b[z]+4*c[z]-d[z]+u*(3*(b[z]-c[z])+d[z]-a[z])))
+        if(z<3)data[k+12*stride+z]=c[z]-a[z]+u*(2*(2*a[z]-5*b[z]+4*c[z]-d[z])+3*u*(3*(b[z]-c[z])+d[z]-a[z]))
+      }
+      data[k+3]=depth
+      data[k+8*stride+3]=tone
+    }
+  }
+  return {width:stride,height:guides.length*4,data}
+}
+
+// Deterministic numeric preparation, shared by the browser workers and
+// the standalone document. The GPU receives the same arrays on both paths.
+export function weave(guides,long,high) {
+  let seed=long?33792:81155
+  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  const steps=long?(high?139:107):(high?76:54)
+  const fibers=[]
+  guides.forEach(([,tone,,thin,sections],j)=>{
+    const width=Math.max(...sections.map(p=>Math.hypot(p[3],p[4],p[5])))
+    const density=Math.round((long?12000:19100)*width+(thin?30:80))
+    for(let i=0;i<density;i++) {
+      const random=rnd()
+      const loose=random>.971?rnd()**2:0
+      const radius=.984+.104*rnd()**2+loose*.147
+      const angle=Math.PI*2*(i+rnd())/density
+      const colour=Math.min(1,[1.06,.811,1.12,.643][tone]*(.058+.98*rnd()))
+      const diameter=(.000091+.000263*rnd()**1.86)*(long?1.38:1)*(thin?.82:1)
+      const fuzz=(long?.00113:.00038)*(.176+.824*rnd())+loose*(long?.0071:.0023)
+      fibers.push([j,angle,radius,rnd()*.414-.207,rnd()*2-1,rnd()*6.283,diameter,colour,loose,fuzz,rnd()*2-1])
+    }
+  })
+  // Deterministic shuffle distributes each level of detail over the entire hairstyle.
+  for(let i=fibers.length-1;i>0;i--){
+    const j=Math.floor(rnd()*(i+1))
+    ;[fibers[i],fibers[j]]=[fibers[j],fibers[i]]
+  }
+  const table=frameAtlas(guides,steps)
+  const count=Math.floor(fibers.length*(high ? 1 : (long?.32:.49)))
+  const attributes=[]
+  for(const [name,i,size] of [['follicle',0,4],['variation',4,4],['slip',8,3]]){
+    const array=new Float32Array(size*count)
+    for(let j=0;j<count;j++)
+      for(let k=0;k<size;k++)array[j*size+k]=fibers[j][i+k]
+    attributes.push({name,array,size})
+  }
+  return {table,paths:strandPaths(table,fibers,count,long),attributes,count}
 }

@@ -1,4 +1,4 @@
-import {InstancedMesh, Matrix4, Vector3} from 'three'
+import {Frustum, InstancedMesh, Matrix4, Sphere, Vector3} from 'three'
 
 // Every group grows around its own 3D anchor on the inner or outer verge.
 // Re-use the exact flowers, leaves and vertex colours from the editable beds.
@@ -19,18 +19,29 @@ export function grassVerge(scene,scenery,plantings) {
       copy.name='Flowers · '+mesh.name
       copy.frustumCulled=false
       scene.add(copy)
-      return {copy,anchor:new Matrix4().multiplyMatrices(base,mesh.matrixWorld)}
+      const anchor=new Matrix4().multiplyMatrices(base,mesh.matrixWorld)
+      mesh.geometry.computeBoundingSphere()
+      return {copy,anchor}
     })
+    // Keep the whole planting together and allow 6 cm for shader wind.
+    const bounds=new Sphere()
+    for(const {copy,anchor} of siblings) bounds.union(copy.geometry.boundingSphere.clone().applyMatrix4(anchor))
+    for(const plot of plots) {
+      plot.bounds=bounds.clone().applyMatrix4(plot.matrix)
+      plot.bounds.radius+=.06
+    }
     return {plots,siblings}
   })
-  const world=new Matrix4()
-  return (view,eye)=>{
+  const world=new Matrix4(), frustum=new Frustum()
+  return (view,camera)=>{
+    const eye=camera.position
+    frustum.setFromProjectionMatrix(world.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     const detail=view==='ride'||view==='basket'||view==='face'||view==='water'
     for (const {plots,siblings} of clusters){
       let count=0
-      if(detail) for (const {x,z,matrix} of plots) {
+      if(detail) for (const {x,z,matrix,bounds} of plots) {
         const d=(eye.x-x)**2+(eye.z-z)**2
-        if(d>44*44)continue
+        if(d>44*44 || !frustum.intersectsSphere(bounds))continue
         for(const {copy,anchor} of siblings) {
           world.multiplyMatrices(matrix,anchor)
           copy.setMatrixAt(count,world)

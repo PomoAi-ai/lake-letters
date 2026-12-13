@@ -1,3 +1,4 @@
+import { cheekForm } from './cheek.js'
 import { weatherTint } from './weather.js'
 import {lagoon,mochi} from './indigo.js'
 import { lapRate } from './tempo.js'
@@ -6,6 +7,9 @@ import {DoubleSide, ShaderMaterial} from 'three'
 // Match the portrait drawing in its own coordinate system, regardless of
 // the yaw of the bicycle. The dome and lids actually deform in space.
 const vertex=/* glsl */ `
+  #ifdef MALAR
+    attribute vec4 malar;
+  #endif
   uniform mat4 head;
   varying vec3 p,pigment;
   varying float profile;
@@ -42,6 +46,19 @@ const vertex=/* glsl */ `
       float cheek=smoothstep(85.,160.,u)*smoothstep(468.,544.,v)
                  *(-9.8+15.2*smoothstep(545.,607.,v))*(1.-smoothstep(622.,680.,v));
       float offset=weight*smoothstep(1380.,1465.,p.x)*(socket+bridge+smile+chin+cheek);
+      #ifdef MALAR
+        // Only the outer cheek and jaw flow into the new sculpt. Protect
+        // the lower lash line, nose, lip corners and the original profile.
+        float jaw=smoothstep(617.,678.,v);
+        float cheekStart=mix(508.,453.,smoothstep(144.,179.,u));
+        float blend=smoothstep(cheekStart,cheekStart+49.,v)
+          *mix(smoothstep(57.,100.,u),1.,jaw)
+          *mix(smoothstep(0.,1.,malar.w),1.,smoothstep(650.,705.,v));
+        float turn=smoothstep(.085,.495,angle)*smoothstep(.355,.622,facing);
+        offset=mix(offset,turn*malar.x,blend);
+        vec3 crown=cross(forward,lateral);
+        world+=(lateral*malar.y+crown*malar.z)*(blend*turn*.000526*.774);
+      #endif
       world+=forward*(offset*.000526*.774);
     #endif
     pigment=color.rgb;
@@ -161,9 +178,15 @@ export function skinTone(mesh,inverseHead,shut,smile,tide) {
   mesh.updateMatrix()
   const {name,uniforms:{air}}=mesh.material
   const mode=name.startsWith('Silk')?0:name.startsWith('Inner')?2:1
+  const defines={ZONE:mode}
+  if(tide) defines.TIDE=1
+  else if(mode===0) {
+    defines.MALAR=1
+    cheekForm(mesh.geometry,inverseHead)
+  }
   mesh.material.dispose()
   mesh.material=new ShaderMaterial({
-    name,vertexColors:true,side:DoubleSide,defines:tide?{ZONE:mode,TIDE:1}:{ZONE:mode},
+    name,vertexColors:true,side:DoubleSide,defines,
     uniforms:{air,head:{value:inverseHead.clone().multiply(mesh.matrix)},shut,smile},
     vertexShader:vertex,fragmentShader:common+/* glsl */`
       uniform float smile;

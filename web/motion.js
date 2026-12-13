@@ -84,11 +84,11 @@ export function cycle(model,art) {
   if(!bind || !picnic)throw Error("模型缺少大肥鱼和用餐动作数据，请同步更新湖光来信。")
   const passenger=animatePassenger(rigs,bind,picnic)
   const boats=regatta(model)
-  const flow=groom(rigs,model.userData.groom,art.highQuality)
+  const flow=groom(rigs,model.userData.groom,art.highQuality,model.userData.silk)
   // Only filter direct meshes. The nested rigs carry the jaw, eyes and lips.
   const ornaments=['head','dsHead'].flatMap(id=>rigs.get(id).children.filter(mesh=>
     mesh.isMesh && !/^(Silk skin|Ear ·|Apricot porcelain|Milk and peaches|Ink · cinnamon)/.test(mesh.material.name)))
-  let form=false
+  let form=false, fitting
   const level=new Quaternion(), rollAxis=new Quaternion()
   const heading=new Quaternion(), offset=new Vector3(), target=new Vector3()
   const speed=route.length/lapSeconds
@@ -129,6 +129,11 @@ export function cycle(model,art) {
       if(view==='face') target.addScaledVector(shift,.6)
       offset.add(target.applyQuaternion(rider.quaternion)).sub(target.copy(mark).applyQuaternion(heading))
     }
+    if(fitting){
+      fitting.seat()
+      rider.updateMatrixWorld(true)
+      fitting.update()
+    }
     return rider
   }
 
@@ -147,11 +152,15 @@ export function cycle(model,art) {
   // rebuilding any mesh. Keep the same deformation rig as on the lake.
   function isolate(name,bare=false) {
     form=bare
+    if(fitting)fitting.recipe(false,!bare)
     for(const [key,group] of rigs) {
       group.visible=form ? key===name || (group.parent===rigs.get(name) && key!=='drop' && key!=='dsWave')
                          : !name || key.startsWith('ds')===(name==='dsHead')
     }
     for(const mesh of ornaments)mesh.visible=!form
   }
-  return {step,frame,boats,isolate,cranks}
+  // Capture the reference pose only after the blink, hands and hair rigs
+  // are bound. The standalone inspector owns its two revisions separately.
+  if(art.sculpt)fitting=art.sculpt(step(3.14,'figure'),model.userData)
+  return {step,frame,boats,isolate,cranks,fitting}
 }

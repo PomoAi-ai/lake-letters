@@ -1,9 +1,9 @@
-import { strandPaths, strandsPerRow } from './tresses.js'
+import { weave, strandsPerRow } from './tresses.js'
 import { weatherTint } from './weather.js'
 import { lapRate } from './tempo.js'
 import {
   BufferAttribute, DataTexture, DoubleSide, FloatType, InstancedBufferAttribute,
-  InstancedBufferGeometry, Mesh, NearestFilter, RGBAFormat, ShaderMaterial, Vector2
+  InstancedBufferGeometry, Mesh, NearestFilter, RGBAFormat, RGBAIntegerFormat, ShaderMaterial, UnsignedShortType, Vector2
 } from 'three'
 
 // Within a lock adjacent fibres share most of the gust. A large phase
@@ -187,39 +187,18 @@ const fragment=/* glsl */ `
 
 // Evaluate the exported Catmull–Rom section frames on a common longitudinal
 // grid once, then share the resulting texture across all sibling strands.
-function frameAtlas(guides,steps){
-  const stride=steps+1
-  const data=new Float32Array(guides.length*stride*16)
-  for(let n=0;n<guides.length;n++){
-    const [,tone,depth,,points]=guides[n]
-    for(let j=0;j<=steps;j++){
-      const f=(points.length-1)*j/steps
-      const i=Math.min(Math.floor(f),points.length-2), u=f-i
-      const a=points[Math.max(0,i-1)], b=points[i], c=points[i+1], d=points[Math.min(i+2,points.length-1)]
-      const k=(n*4*stride+j)*4
-      for(let z=0;z<9;z++){
-        const h=k+4*stride*Math.floor(z/3)+z%3
-        data[h]=b[z]+.5*u*(c[z]-a[z]+u*(2*a[z]-5*b[z]+4*c[z]-d[z]+u*(3*(b[z]-c[z])+d[z]-a[z])))
-        if(z<3)data[k+12*stride+z]=c[z]-a[z]+u*(2*(2*a[z]-5*b[z]+4*c[z]-d[z])+3*u*(3*(b[z]-c[z])+d[z]-a[z]))
-      }
-      data[k+3]=depth
-      data[k+8*stride+3]=tone
-    }
-  }
-  const tex=new DataTexture(data,stride,guides.length*4,RGBAFormat,FloatType)
-  tex.magFilter=tex.minFilter=NearestFilter
-  tex.needsUpdate=true
-  return tex
+function atlas({data,width,height},format,type) {
+  const texture=new DataTexture(data,width,height,format,type)
+  texture.magFilter=texture.minFilter=NearestFilter
+  texture.needsUpdate=true
+  return texture
 }
 
 export const silkLayer=5
 
-function layer(parent,guides,long,high,{nearDepth,nearLight,air}) {
-  let seed=long?33792:81155
-  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
-  const steps=long?(high?139:107):(high?76:54)
+function layer(parent,{table,paths,attributes,count},long,{nearDepth,nearLight,air}) {
+  const steps=table.width-1
   const strip=[],triangles=[]
-  const fibers=[]
   for(let i=0;i<=steps;i++){
     strip.push(i,-1,i/steps,i,1,i/steps)
     const k=2*i
@@ -228,32 +207,13 @@ function layer(parent,guides,long,high,{nearDepth,nearLight,air}) {
   const g=new InstancedBufferGeometry()
   g.setAttribute('position',new BufferAttribute(Float32Array.from(strip),3))
   g.setIndex(triangles)
-  guides.forEach(([,tone,,thin,sections],j)=>{
-    const width=Math.max(...sections.map(p=>Math.hypot(p[3],p[4],p[5])))
-    const density=Math.round((long?12000:19100)*width+(thin?30:80))
-    for(let i=0;i<density;i++) {
-      const random=rnd()
-      const loose=random>.971?rnd()**2:0
-      const radius=.984+.104*rnd()**2+loose*.147
-      const angle=Math.PI*2*(i+rnd())/density
-      const colour=Math.min(1,[1.06,.811,1.12,.643][tone]*(.058+.98*rnd()))
-      const diameter=(.000091+.000263*rnd()**1.86)*(long?1.38:1)*(thin?.82:1)
-      const fuzz=(long?.00113:.00038)*(.176+.824*rnd())+loose*(long?.0071:.0023)
-      fibers.push([j,angle,radius,rnd()*.414-.207,rnd()*2-1,rnd()*6.283,diameter,colour,loose,fuzz,rnd()*2-1])
-    }
-  })
-  // Deterministic shuffle distributes each level of detail over the entire hairstyle.
-  for(let i=fibers.length-1;i>0;i--){
-    const j=Math.floor(rnd()*(i+1))
-    ;[fibers[i],fibers[j]]=[fibers[j],fibers[i]]
+  for(const {name,array,size} of attributes)g.setAttribute(name,new InstancedBufferAttribute(array,size))
+  const uniforms={
+    nearDepth,nearLight,air,
+    guides:{value:atlas(table,RGBAFormat,FloatType)},
+    strands3D:{value:atlas(paths,RGBAIntegerFormat,UnsignedShortType)},
+    seconds:{value:0},phase:{value:0},viewport:{value:new Vector2()}
   }
-  for(const [name,i,size] of [['follicle',0,4],['variation',4,4],['slip',8,3]]){
-    g.setAttribute(name,new InstancedBufferAttribute(Float32Array.from(fibers.flatMap(f=>f.slice(i,i+size))),size))
-  }
-  const table=frameAtlas(guides,steps)
-  const max=Math.floor(fibers.length*(high ? 1 : (long?.32:.49)))
-  const uniforms={nearDepth,nearLight,air,guides:{value:table},strands3D:{value:strandPaths(table,fibers,max,long)},
-    seconds:{value:0},phase:{value:0},viewport:{value:new Vector2()}}
   const shader=new ShaderMaterial({
     vertexShader:vertex,fragmentShader:fragment,defines:{LONG:long?1:0},uniforms,
     transparent:true,depthTest:true,depthWrite:false,side:DoubleSide
@@ -265,13 +225,13 @@ function layer(parent,guides,long,high,{nearDepth,nearLight,air}) {
   strands.renderOrder=15
   strands.layers.enable(silkLayer)
   parent.add(strands)
-  g.instanceCount=max
+  g.instanceCount=count
   strands.onBeforeRender=(renderer,scene,camera)=>{
     const canvas=renderer.domElement
     uniforms.viewport.value.set(canvas.width,canvas.height)
     const distance=camera.isOrthographicCamera?1:camera.position.distanceTo(parent.localToWorld(strands.position.clone().set(.06,1.61,0)))
     const pixelsPerMetre=camera.projectionMatrix.elements[5]*canvas.height/(2*distance)
-    g.instanceCount=Math.floor(max*Math.min(1,Math.max(.16,pixelsPerMetre/(long?1110:1760))))
+    g.instanceCount=Math.floor(count*Math.min(1,Math.max(.16,pixelsPerMetre/(long?1110:1760))))
   }
   return (time,phase,view)=>{
     strands.visible=view!=='lake' && view!=='water' && view!=='town'
@@ -280,11 +240,12 @@ function layer(parent,guides,long,high,{nearDepth,nearLight,air}) {
   }
 }
 
-export function groom(rigs,curves,high) {
+export function groom(rigs,curves,high,prepared) {
   if(!curves?.length)throw new Error('没有找到发丝导向曲线，请重新生成模型。')
   const light=rigs.get('locks').children[0].material.uniforms
-  const fringe=layer(rigs.get('head'),curves.filter(([k])=>!k),false,high,light)
-  const tail=layer(rigs.get('locks'),curves.filter(([k])=>k),true,high,light)
+  const [short,long]=prepared || [weave(curves.filter(([k])=>!k),false,high),weave(curves.filter(([k])=>k),true,high)]
+  const fringe=layer(rigs.get('head'),short,false,light)
+  const tail=layer(rigs.get('locks'),long,true,light)
   return (time,phase,view)=>{
     fringe(time,phase,view)
     tail(time,phase,view)

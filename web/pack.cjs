@@ -31,6 +31,27 @@ function* predictors(row, count) {
   }
 }
 
+function compress(source, accessor, mode, byteStride, row) {
+  const {count} = accessor
+  const encode = bytes => MeshoptEncoder.encodeGltfBuffer(bytes,count,byteStride,mode,1)
+  let data = encode(source)
+  let delta
+  if (mode === 'ATTRIBUTES' && count >= 4096) {
+    const wordSize = {5120:1,5121:1,5122:2,5123:2,5126:4}[accessor.componentType]
+    let size = zstdCompressSync(data).length
+    for (const steps of predictors(row, count)) {
+      const candidate = encode(difference(source, {steps, wordSize, byteStride, count}))
+      const bytes = zstdCompressSync(candidate).length
+      if (bytes < size * .98) {
+        size = bytes
+        data = candidate
+        delta = {steps, wordSize}
+      }
+    }
+  }
+  return {data,delta}
+}
+
 module.exports = async function pack(input) {
   await MeshoptEncoder.ready
   const end = 20 + input.readUInt32LE(12)
@@ -49,22 +70,7 @@ module.exports = async function pack(input) {
     const mode = view.target===34963?'TRIANGLES':'ATTRIBUTES'
     const count = accessor.count
     const byteStride = view.byteLength/count
-    const encode = bytes => MeshoptEncoder.encodeGltfBuffer(bytes,count,byteStride,mode,1)
-    let data = encode(source)
-    let delta
-    if (mode === 'ATTRIBUTES' && count >= 4096) {
-      const wordSize = {5120:1,5121:1,5122:2,5123:2,5126:4}[accessor.componentType]
-      let size = zstdCompressSync(data).length
-      for (const steps of predictors(widths.get(accessor), count)) {
-        const candidate = encode(difference(source, {steps, wordSize, byteStride, count}))
-        const bytes = zstdCompressSync(candidate).length
-        if (bytes < size * .98) {
-          size = bytes
-          data = candidate
-          delta = {steps, wordSize}
-        }
-      }
-    }
+    const {data,delta}=compress(source,accessor,mode,byteStride,widths.get(accessor))
     if (delta) predicted++
     view.buffer = 1
     view.extensions = { [delta ? deltaExtension : extension]:{
@@ -93,3 +99,4 @@ module.exports = async function pack(input) {
   binHeader.writeUInt32LE(offset)
   return Buffer.concat([header,json,pad,binHeader,...packed])
 }
+module.exports.compress = compress

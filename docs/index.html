@@ -12,8 +12,13 @@
   <meta property="og:description" content="跟随 Claude 大小姐和大肥鱼 DS 娘骑过四季。自由转动镜头，看蓝发、雾湾、秋雨和林间初雪。">
   <meta property="og:image" content="https://pomoai-ai.github.io/lake-letters/images/lake-letters.jpg">
   <link rel="icon" href="images/sun.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="lake.css?v=2">
-  <script src="lake.js?v=2" defer></script>
+  <script>
+    if (new URLSearchParams(location.search).get('shape') === 'B') {
+      location.replace('ride/portrait.html' + location.search + location.hash)
+    }
+  </script>
+  <link rel="stylesheet" href="lake.css?v=4">
+  <script src="lake.js?v=4" defer></script>
 </head>
 <body id="top" class="cover">
 <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -31,7 +36,8 @@
   <a href="index.html" class="brand" aria-label="湖光来信首页"><img width="44" height="44" src="images/sun.svg" alt="">Lake Letters</a>
   <nav aria-label="主导航">
     <a href="index.html" aria-current="page">环湖</a>
-    <a href="#friends">同行</a>
+    <a href="#making">制作过程</a>
+    <a class="photo-index" href="#portraits">定妆照</a>
     <a href="letters.html">创作手记</a>
     <a href="https://github.com/PomoAi-ai/lake-letters" class="repo">GitHub <svg class="icon " aria-hidden="true"><use href="#up"/></svg></a>
   </nav>
@@ -43,28 +49,41 @@
       <p class="tagline">沿湖骑一圈，刚好是四季。</p>
       <p class="intro">Claude 大小姐踩着踏板，橘色长发迎风扬起。坐在后座的大肥鱼 DS 娘，一路举着她的鲸鱼饭碗。</p>
       <div class="start">
-        <a class="action" id="depart" data-ride href="ride/index.html?region=summer"><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 开始 3D 骑行</a>
-        <a class="read" id="watch" href="film/lake-letters.mp4" data-compact="film/lake-letters.av1.mp4" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke-width="1"/></svg>看宣传片</a>
+        <a class="action" id="depart" data-ride href="ride/index.html?region=summer"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg> 全屏骑行</a>
+        <a class="read" id="short-film" data-film="one-take" href="film/one-take.mp4" data-compact="film/one-take.av1.mp4" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke-width="1"/></svg>看 30 秒短片</a>
       </div>
-      <p class="hint">一圈 6 分钟 · 3D 首次载入约 102 MiB</p>
+      <p class="hint"><span id="ride-hint">一圈 6 分钟 · 3D 首次载入约 81 MiB</span> · <a id="standalone" data-ride href="ride/index.html?region=summer">独立播放</a></p>
     </div>
     <div class="post">
       <figure class="print">
-        <a class="expand" id="season-photo" href="images/cover-summer.webp" data-picture="盛夏 · 花岸">
+        <div class="ride-screen" id="ride-screen">
           <picture>
             <source id="season-source" type="image/avif" sizes="(max-width: 920px) 83vw, (max-width: 1540px) 54vw, 835px" srcset="images/cover-summer-640.avif 640w, images/cover-summer-896.avif 896w, images/cover-summer-1280.avif 1280w, images/cover-summer-1800.avif 1800w">
             <img decoding="async" width="1800" height="1125" id="cover" src="images/cover-summer.webp" fetchpriority="high" alt="艳阳下的单车、远山、湖畔小镇与白帆">
           </picture>
-          <svg class="icon " aria-hidden="true"><use href="#photo"/></svg>
-        </a>
-        <figcaption><span id="caption" aria-live="polite">盛夏 · 花岸</span><span class="inkline"></span><span><b id="moment">00:00</b> / 06:00</span></figcaption>
+          <div class="card-tools" role="group" aria-label="骑行控制">
+            <button id="card-play" aria-label="暂停骑行" title="暂停骑行" hidden>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.4"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
+            </button>
+            <button id="card-sound" title="开启配乐和鲸鲸声" aria-label="开启配乐和鲸鲸声" aria-pressed="false" hidden>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg>
+            </button>
+            <a id="card-full" title="全屏骑行" aria-label="全屏骑行" data-ride href="ride/index.html?region=summer">
+              <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+            </a>
+          </div>
+          <div class="card-message" hidden><span role="status"></span><button id="retry" hidden>重试</button></div>
+        </div>
+        <figcaption><span id="caption">盛夏 · 花岸</span><span class="inkline"></span><span id="load-status" hidden></span><span><b id="moment">00:00</b> / 06:00</span></figcaption>
       </figure>
       <img class="stamp" width="270" height="166" src="images/postmark.svg" alt="">
     </div>
   </section>
 
   <div class="seasons" aria-label="选择骑行的起点" role="group">
-    <p><svg class="icon " aria-hidden="true"><use href="#wheel"/></svg>选择出发的季节</p>
+    <p><svg class="icon " aria-hidden="true"><use href="#wheel"/></svg>切换骑行季节</p>
     <button type="button" data-season="summer" data-place="花岸" data-time="00:00" data-alt="艳阳下的单车、远山、湖畔小镇与白帆" aria-pressed="true">
       <img width="72" height="45" decoding="async" src="images/thumb-summer.webp" alt=""><span>盛夏</span><small>00:00</small>
     </button>
@@ -78,51 +97,462 @@
       <img width="72" height="45" decoding="async" src="images/thumb-spring.webp" alt=""><span>春樱</span><small>04:39</small>
     </button>
   </div>
-  <noscript><p>首页和手记可直接阅读。请启用 JavaScript 切换季节或使用 3D 镜头。</p></noscript>
-  <section id="friends" aria-labelledby="tandem">
+  <noscript><p>请启用 JavaScript 自动播放 3D 骑行。下方可直接阅读制作过程和对话。</p></noscript>
+  <section id="making" aria-labelledby="process-title">
     <div class="section-heading">
-      <h2 id="tandem">一辆车，两位旅伴</h2>
-      <a class="read" data-ride href="ride/index.html?shot=together&amp;t=24.62">看两人同行 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
+      <h2 id="process-title">制作过程与对话</h2>
+      <a class="read" href="letters.html">读完整手记 <svg class="icon" aria-hidden="true"><use href="#arr"/></svg></a>
     </div>
-    <div class="portraits">
-      <article>
-        <a href="ride/index.html?shot=grace&amp;t=6.21" data-ride aria-label="在车头看 Claude 大小姐转向湖面">
-          <picture>
-            <source type="image/avif" sizes="(max-width: 680px) 89vw, (max-width: 1540px) 43vw, 660px" srcset="images/grace-672.avif 672w, images/grace-1100.avif 1100w">
-            <img decoding="async" width="1100" height="830" loading="lazy" src="images/grace.webp" alt="橘色卷发间别着向日葵的 Claude 大小姐">
-          </picture>
-          <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 车头视角</span>
-        </a>
-        <h3>Claude 大小姐</h3>
-        <p>她一直看着前面的路。等到白帆驶过，才微微侧过头，朝湖面看一眼。</p>
+    <div class="worklog">
+      <article class="step" aria-labelledby="stage-1">
+        <figure class="plate">
+          <a class="expand" href="images/pedals.webp" data-picture="整车与脚踏动作分解">
+            <picture>
+              <source type="image/avif" sizes="(max-width: 920px) 87vw, (max-width: 1540px) 45vw, 694px" srcset="images/pedals-768.avif 768w, images/pedals-1600.avif 1600w">
+              <img src="images/pedals.webp" width="1600" height="1290" alt="独立人车模型和踩踏一周的四个脚位" loading="lazy" decoding="async">
+            </picture>
+            <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+          </a>
+          <figcaption><i>01</i> 整车与脚踏动作分解</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-1">先让单车动起来</h3>
+          <p class="credit">第 03 轮 · 我的原话</p>
+          <blockquote>“动起来呀,为啥没动起来人物面部还是差了,继续完成,最后录制视频”</blockquote>
+          <p class="result">从脚底开始调动作。脚掌贴紧踏板，膝盖随着曲柄升降，链条带着后轮转起来。把湖岸移出画面，单独看一圈踩踏，就能找出脚跟滑动的地方。</p>
+          <div class="notes">
+            <details>
+              <summary>第 01–03 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-01">第 01 轮　从一辆单车出发</a></h4>
+                <p class="words">查找网上的 claude 娘定义的图,绘制成图片并且制作3d模型制作一个场景展示,并且 在骑自行车环湖骑车</p>
+                <p class="reply"><strong>AI 回应摘要</strong>先定下橘色长卷发、湖绿色单车和藤编车篮。篮里放一本烫金书，再插几枝雏菊。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-02">第 02 轮　想在自己的网页里看</a></h4>
+                <p class="words">1 我要html能查看的2,模型太丑,必须制作到位</p>
+                <p class="words">网页项目，便于后续嵌入自己的网站
+按现有骑行插画先定画面，再让 3D 和网页对齐，细节优先</p>
+                <p class="reply"><strong>AI 回应摘要</strong>依照骑行插画重做人物、衣服和湖畔。成品有可离线转动的 HTML，也可以嵌入网页。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-03">第 03 轮　让她动起来</a></h4>
+                <p class="words">动起来呀,为啥没动起来人物面部还是差了,继续完成,最后录制视频</p>
+                <p class="words">脸不要那样倾斜,比较奇怪</p>
+                <p class="words">脸部细节一定要到位</p>
+                <p class="words">细节太差,湖波太少,要求非常逼真的效果,脸部曲线细节眼睛等等,都要做AAA级别动画要求
+
+必须足够细腻,可以预算很多很多面,一个睫毛一点点细节曲线都必须到位,不行可以绘制更多的图片来参考,</p>
+                <p class="words">头发每一根都要到位</p>
+                <p class="words">脸部干净一些,东方面孔</p>
+                <p class="reply"><strong>制作进展</strong>踏板带着双腿交替运动。脸部增加了眨眼、微笑和短暂侧头，湖面也有了不断变化的细波。</p>
+              </div>
+            </details>
+            <a class="scene-link" data-ride href="ride/index.html?view=figure">转动整车 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </div>
+        </div>
       </article>
-      <article>
-        <a href="ride/index.html?view=passenger&amp;t=0" data-ride aria-label="在后座看大肥鱼举碗">
-          <picture>
-            <source type="image/avif" sizes="(max-width: 680px) 89vw, (max-width: 1540px) 43vw, 660px" srcset="images/bowl-672.avif 672w, images/bowl-1100.avif 1100w">
-            <img decoding="async" width="1100" height="830" loading="lazy" src="images/bowl.webp" alt="蓝发的 DS 娘在后座举着米饭和筷子">
-          </picture>
-          <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 后座视角</span>
-        </a>
-        <h3>大肥鱼 DS 娘</h3>
-        <p>一手端碗，一手挥筷子。每次发现好玩的事，她都会举起饭碗，冲着湖面喊一声<a id="whale" href="film/whale-1.mp3" title="听听大肥鱼的三种语气" aria-label="听大肥鱼喊哦鲸鲸，每次点击换一种语气">“哦鲸鲸！”<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3Z"/><path d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg></a></p>
+      <article class="step" aria-labelledby="stage-2">
+        <figure class="plate">
+          <a class="expand" href="images/grace.webp" data-picture="Claude 大小姐的车头近景">
+            <picture>
+              <source type="image/avif" sizes="(max-width: 920px) 87vw, (max-width: 1540px) 45vw, 694px" srcset="images/grace-672.avif 672w, images/grace-1100.avif 1100w">
+              <img src="images/grace.webp" width="1100" height="830" alt="车头斜前方的定格，橘色卷发、琥珀色眼睛和向日葵" loading="lazy" decoding="async">
+            </picture>
+            <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+          </a>
+          <figcaption><i>02</i> Claude 大小姐的车头近景</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-2">找回插画里的大小姐</h3>
+          <p class="credit">第 04 轮 · 我的原话</p>
+          <blockquote>“回到这个图片,你制作的太丑了我们要的是这种日漫风格的,你绘制这个风格的”</blockquote>
+          <p class="result">把正面和侧面放到一起，沿着眉弓、鼻尖和下巴重新修形。眼睛看着前路。她偶尔转向湖面，耳边的短卷跟着轻轻摆动。</p>
+          <div class="notes">
+            <details>
+              <summary>第 04–06 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-04">第 04 轮　回到那张日漫插画</a></h4>
+                <p class="words">回到这个图片,你制作的太丑了我们要的是这种日漫风格的,你绘制这个风格的</p>
+                <p class="reply"><strong>后续改动</strong>重新对照插画的配色、向日葵、白衬衫与卷发。后面的画面都从能换角度的三维场景中取景。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-05">第 05 轮　湖要够大，钟楼也得有分量</a></h4>
+                <p class="words">1 要这个风格的
+2 很大的湖面,
+4 机制的景色
+
+比如建筑怎么会那么小比例都不对
+
+人物需要AAA级别游戏的要求</p>
+                <p class="words">风格不一样,你可以重新建模,必须高清,仔细,aaa级别,不限制面数,</p>
+                <p class="reply"><strong>后续改动</strong>把湖岸和镇上的建筑放进同一套尺度。拉远镜头能看到整条环线，靠近水边可以看钟楼和帆船。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-06">第 06 轮　换个角度，对照原画</a></h4>
+                <p class="words">1 我没要求侧面脸,
+2 证明截图车吗截图和原画做对比,差距非常非常大,头发细节不到位,面板不到位,
+
+我们的人物是日式 漫画,</p>
+                <p class="reply"><strong>后续改动</strong>把相机转到人物正前方，固定表情和画幅，再并排看鼻尖、眉眼与下巴。</p>
+              </div>
+            </details>
+            <a class="scene-link" data-ride href="ride/index.html?shot=grace&amp;t=6.21">看她转头 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </div>
+        </div>
       </article>
+      <article class="step" aria-labelledby="stage-3">
+        <figure class="plate">
+          <a class="expand" href="images/bowl.webp" data-picture="大肥鱼 DS 娘的举碗动作">
+            <picture>
+              <source type="image/avif" sizes="(max-width: 920px) 87vw, (max-width: 1540px) 45vw, 694px" srcset="images/bowl-672.avif 672w, images/bowl-1100.avif 1100w">
+              <img src="images/bowl.webp" width="1100" height="830" alt="后座的蓝发 DS 娘举着白瓷饭碗和筷子" loading="lazy" decoding="async">
+            </picture>
+            <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+          </a>
+          <figcaption><i>03</i> 大肥鱼 DS 娘的举碗动作</figcaption>
+        </figure>
+        <div class="record" id="friends">
+          <h3 id="stage-3">后座来了大肥鱼</h3>
+          <p class="credit">第 07 轮 · 我的原话</p>
+          <blockquote>“后座是大肥鱼 ds娘”</blockquote>
+          <p class="result">给蓝发的小乘客添上鲸尾和一只画着鲸鱼的饭碗。车身倾斜时，手腕跟着调整，让碗口保持水平。她举起筷子，朝湖那边喊了一声<a id="whale" href="film/whale-1.mp3" title="听听大肥鱼的三种语气" aria-label="听大肥鱼喊哦鲸鲸，每次点击换一种语气">“哦鲸鲸！”<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3Z"/><path d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg></a></p>
+          <div class="notes">
+            <details>
+              <summary>第 07–09 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-07">第 07 轮　后座来了大肥鱼</a></h4>
+                <p class="words">线不要录像,线制作好这个场景,动作等等</p>
+                <p class="words">头部要仔细对比正面和侧面定妆照片</p>
+                <p class="words">后座在制作一个 ds 娘,小孩大小</p>
+                <p class="words">丑的吓人</p>
+                <p class="words">后座是大肥鱼 ds娘</p>
+                <p class="words">记住AAA级别的日漫风格的游戏要求</p>
+                <p class="words">不要让主角看摄像头,看前面就是了,偶尔转一下头</p>
+                <p class="words">头身体的比例,不能太魁梧,是一个苗条淑女呀</p>
+                <p class="words">奇怪的花纹和脸部曲线,特别是鼻子,高度</p>
+                <p class="reply"><strong>AI 回应摘要</strong>重新调整下颌、鼻梁高度、嘴唇和眼睛。主角以道路为视线参照。后座的小乘客保留蓝色鲸尾、饭碗和筷子。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-08">第 08 轮　从一根头发说到了天气</a></h4>
+                <p class="words">侧面脸变差了,头发细节不到位
+头发丝不到位,一个头发丝一个头发丝的解决, 岸边添加🌁区域,雨雪区域</p>
+                <p class="reply"><strong>后续改动</strong>额发、耳侧短卷和后脑长发分别调整。湖边的晨雾、秋雨和冬雪也有了各自的路段。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-09">第 09 轮　把定妆图拿回来</a></h4>
+                <p class="words">线给我看下之前的侧面和正面定妆图</p>
+                <p class="reply"><strong>AI 回应摘要</strong>重新展示 Claude 大小姐正面和侧面的两张定妆原画，作为下一轮调整的参照。</p>
+              </div>
+            </details>
+            <a class="scene-link" data-ride href="ride/index.html?view=passenger&amp;t=0">坐到后座 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </div>
+        </div>
+      </article>
+      <article class="step" aria-labelledby="stage-4">
+        <figure class="plate">
+          <a class="expand" href="images/year.webp" data-picture="同一机位的四季对照">
+            <picture>
+              <source type="image/avif" sizes="(max-width: 920px) 87vw, (max-width: 1540px) 45vw, 694px" srcset="images/year-768.avif 768w, images/year-1664.avif 1664w">
+              <img src="images/year.webp" width="1664" height="1047" alt="同一跟拍镜头在盛夏、金秋、冬雪和春樱四段的对照" loading="lazy" decoding="async">
+            </picture>
+            <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+          </a>
+          <figcaption><i>04</i> 同一机位的四季对照</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-4">把四季接成一圈</h3>
+          <p class="credit">第 12 轮 · 我的原话</p>
+          <blockquote>“还有记住我想做的事穿越4季的效果”</blockquote>
+          <p class="result">以同一个机位拍下四个路段。树叶先变黄，雨点在湖面落下一圈圈水纹。穿过石拱廊，西林落了雪。到了南岸，风里又有了樱花。</p>
+          <div class="notes">
+            <details>
+              <summary>第 10–12 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-10">第 10 轮　白衫、裙子和蓝发</a></h4>
+                <p class="words">继续修改任务,仔细对比,交付目标,几乎一样,漂亮气质高雅的claude大小姐</p>
+                <p class="words">裙子不够漂亮,上衣不够白,不够漂亮,都要一起修改
+
+大肥鱼,细节也要补充,</p>
+                <p class="reply"><strong>制作进展</strong>先检查遮住眉眼的刘海，还有鬓发与耳坠的交叠。再在骑行机位里核对上衣、裙边和后座的细节。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-11">第 11 轮　接着做下去</a></h4>
+                <p class="words">继续</p>
+                <p class="reply"><strong>后续改动</strong>白衫加上褶领和泡袖，裙摆沿着布褶绕了两圈金边。大肥鱼的头饰和围裙也一并细化。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-12">第 12 轮　从头顶看，怎么成了三角形</a></h4>
+                <p class="words">我感觉因为太严格按照图片制作了,人的头部变得不合理了,居然是三角....</p>
+                <p class="words">1 侧面合格,正面可以调整,头部形状要合理</p>
+                <p class="words">还有记住我想做的事穿越4季的效果</p>
+                <p class="words">头发不科学不要有意绕过 大肥鱼,
+大肥鱼的头似乎形状也不太对</p>
+                <p class="reply"><strong>后续改动</strong>俯视时让额头和两颊保有弧度。长发顺着风从后座上方经过，从正后方看会自然遮住一部分蓝发。沿途的花、树和水色则随四季变化。</p>
+              </div>
+            </details>
+            <a class="scene-link" data-ride href="ride/index.html?region=rain">从秋雨出发 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </div>
+        </div>
+      </article>
+      <article class="step" aria-labelledby="stage-5">
+        <figure class="plate">
+          <a class="expand" href="images/turnaround.webp" data-picture="六向定妆与头部灰模">
+            <picture>
+              <source type="image/avif" sizes="(max-width: 920px) 87vw, (max-width: 1540px) 45vw, 694px" srcset="images/turnaround-768.avif 768w, images/turnaround-1560.avif 1560w">
+              <img src="images/turnaround.webp" width="1560" height="1300" alt="上两排是 Claude 大小姐六个方向的定妆照，底下一排是同角度的灰模" loading="lazy" decoding="async">
+            </picture>
+            <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+          </a>
+          <figcaption><i>05</i> 六向定妆与头部灰模</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-5">转到头顶，再看一次</h3>
+          <p class="credit">第 14 轮 · 我的原话</p>
+          <blockquote>“头部你需要6个方向核对形状才对”</blockquote>
+          <p class="result">侧脸合格了，从上面看，脸却收成了三角。先去掉发型和五官，按正面、左右、后面、俯视和仰视核对头型。修圆两颊，再把一绺绺卷发放回去。</p>
+          <div class="notes">
+            <details>
+              <summary>第 13–15 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-13">第 13 轮　先定验收标准</a></h4>
+                <p class="words">线看看我发的这些问题,给一个计划和验收标准,然后我们在继续</p>
+                <p class="reply"><strong>AI 回应摘要</strong>把头型、头发走向和后座的相对位置分开检查。侧面沿用已认可的鼻唇弧度，正面、俯视和斜后方再独立核对。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-14">第 14 轮　前后、左右、上下</a></h4>
+                <p class="words">继续</p>
+                <p class="words">头部你需要6个方向核对形状才对</p>
+                <p class="reply"><strong>制作进展</strong>两人各用正前、正后、左、右、正上、正下六个正交机位。相机对准同一个中心，分别看带发造型、五官和头壳。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-15">第 15 轮　同一张脸，六种角度</a></h4>
+                <p class="words">继续</p>
+                <p class="reply"><strong>AI 回应摘要</strong>两人的头部都做了修形。网页里可以在六向之间切换，也可以把镜头拖到任意角度，观察发梢和下颌。</p>
+              </div>
+            </details>
+            <div class="study-links">
+              <a class="scene-link" data-ride href="ride/index.html?pose=claude-axes&amp;axis=top">查看六向模型 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+              <a class="scene-link" href="ride/portrait.html?shape=B&amp;mode=clay&amp;detail=forehead&amp;angle=115&amp;compare=1&amp;left=previous">对照 B 版头型 · 115° <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="step" aria-labelledby="stage-6">
+        <figure class="plate">
+          <a class="expand" href="images/mist.webp" data-picture="东湾的分层雾团">
+            <picture>
+              <source type="image/avif" sizes="(max-width: 920px) 87vw, (max-width: 1540px) 45vw, 694px" srcset="images/mist-736.avif 736w, images/mist-1024.avif 1024w, images/mist-1540.avif 1540w">
+              <img src="images/mist.webp" width="1540" height="915" alt="低雾从东湾的树林和岸线之间飘过，隔着雾团仍能看到水面" loading="lazy" decoding="async">
+            </picture>
+            <svg class="icon" aria-hidden="true"><use href="#photo"/></svg>
+          </a>
+          <figcaption><i>06</i> 东湾的分层雾团</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-6">从雾的缝隙里看湖</h3>
+          <p class="credit">第 16 轮 · 我的原话</p>
+          <blockquote>“雾气团差了一些,你修改下,不是一大片雾,是一团一团的,带来那种神秘的穿越感觉”</blockquote>
+          <p class="result">东湾的晨雾拆成了 36 团，分别沿着水面、树下和路肩飘动。骑进近处的雾里，车篮先淡下去。等一阵风过去，远处的白帆又露了出来。</p>
+          <div class="notes">
+            <details>
+              <summary>第 16–18 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-16">第 16 轮　一团一团的雾</a></h4>
+                <p class="words">雾气团差了一些,你修改下,不是一大片雾,是一团一团的,带来那种神秘的穿越感觉</p>
+                <p class="words">有点丑</p>
+                <p class="words">头发丝,一丝一丝的仔细看看</p>
+                <p class="reply"><strong>后续改动</strong>东湾的雾拆成 36 团，在树下、路边和水面之间漂移。身旁的雾掠过去时，远处的帆船还会从空隙里露出来。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-17">第 17 轮　沿着鬓角，一丝一丝看</a></h4>
+                <p class="words">继续</p>
+                <p class="words">先不管性能</p>
+                <p class="reply"><strong>AI 回应摘要</strong>收薄眼尾旁的发层，修正蓝发的发根封口，再检查两人长发的转弯与发梢。图里最细的亮纹来自沿着卷发走向变化的着色。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-18">第 18 轮　把这段路写进手记</a></h4>
+                <p class="words">给一个项目名字,制作一个仓库好看的redme</p>
+                <p class="words">精简一下项目,制作一个页面,里面有我和ai沟通的轮次,主要保留我说的,放到页面里面</p>
+                <p class="reply"><strong>制作进展</strong>把《湖光来信》整理成独立项目。首页能从四季的任一站出发，手记保留创作时的提问与修改意见。</p>
+              </div>
+            </details>
+            <a class="scene-link" data-ride href="ride/index.html?shot=mistBay&amp;t=50">骑进雾湾 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </div>
+        </div>
+      </article>
+      <article class="step" aria-labelledby="stage-7">
+        <figure class="plate">
+          <a class="expand" href="images/tailor.webp" data-picture="B 版的脸、耳颈和握把"><img src="images/tailor-896.webp" alt="大小姐的三分之四侧脸、耳廓、颈线与握住把套的右手" width="896" height="896" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+          <figcaption><i>07</i> B 版的脸、耳颈和握把</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-7">沿着耳垂，看到衣领</h3>
+          <p class="credit">第 21 轮 · 我的原话</p>
+          <blockquote>“关键是体积曲线结构,”</blockquote>
+          <p class="result">让脸颊略收一点，留下眼尾到下巴的弧线。再把发丝拨开，沿着耳垂往下看。大小姐轻轻转头，耳坠跟着动，颈根依然藏在白色褶领里。</p>
+          <div class="notes">
+            <details>
+              <summary>第 19–21 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-19">第 19 轮　从额头转到斜侧</a></h4>
+                <p class="words">记住优美的脸部曲线,</p>
+                <p class="words">脸颊曲线不到位</p>
+                <p class="reply"><strong>制作进展</strong>选定 B 版以后，把镜头停在斜侧，跟着眼尾下方的轮廓一路看到下巴。两颊略收，侧面的鼻尖和笑起来的唇线保留下来。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-20">第 20 轮　上眼睑也要有支撑</a></h4>
+                <p class="words">注意曲线,注意眼睛的球状结构</p>
+                <p class="words">过于内陷,特别上面,眼睛的上班部分</p>
+                <p class="reply"><strong>制作进展</strong>把眼球、虹膜和眼睑分开看，再让眼睑沿球面合拢。把眨眼停在一半，就能看到上眼睑怎样盖住虹膜。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-21">第 21 轮　耳朵、下颌和颈线</a></h4>
+                <p class="words">下一步耳朵和颈部,选项 B ,脸颊稍微缩一点点一点点,下巴曲线注意下,耳朵和颈部自然处理好,耳朵的结构不对</p>
+                <p class="words">仔细看耳朵和颈部的关系什么的</p>
+                <p class="words">关键是体积曲线结构,</p>
+                <p class="reply"><strong>制作进展</strong>顺着耳轮重做内侧的分叉和耳垂。转头时，颈部上方跟着下颌走，颈根留在衣领内。戴回耳坠，再看耳后到衣领的距离。</p>
+              </div>
+            </details>
+            <a class="scene-link" href="ride/portrait-report.html#neck">翻看耳颈对照 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </div>
+        </div>
+      </article>
+      <article class="step" aria-labelledby="stage-8">
+        <figure class="plate">
+          <a class="expand" href="images/replies.webp" data-picture="举碗、眨眼，再笑起来"><img src="images/replies-896.webp" alt="大肥鱼举碗眨眼，大小姐听到后向前看着笑了起来" width="896" height="1014" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+          <figcaption><i>08</i> 举碗、眨眼，再笑起来</figcaption>
+        </figure>
+        <div class="record">
+          <h3 id="stage-8">被一声「鲸鲸」逗笑</h3>
+          <p class="credit">第 24 轮 · 我的原话</p>
+          <blockquote>“视频制作的时候稍微俏皮一些,”</blockquote>
+          <p class="result">车铃一响，镜头跟上单车。大肥鱼把碗举到脸旁，眨了一下眼。大小姐听见她喊「鲸鲸」，笑了。雨点落在把手边，两个人又骑进一场雪。</p>
+          <div class="notes">
+            <details>
+              <summary>第 22–24 轮对话</summary>
+              <div class="exchange">
+                <h4><a href="letters.html#round-22">第 22 轮　拇指该扣在哪里</a></h4>
+                <p class="words">突然发现右手没制作好,你注意下</p>
+                <p class="words">拇指没处理好,手掌不科学,拇指没那么长,细节必须到位,这个等做好头部来</p>
+                <p class="reply"><strong>制作进展</strong>缩短拇指伸出的部分，让末节向把套内侧回扣。摘掉车把看一遍虎口，再放回去，核对两只手的握姿。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-23">第 23 轮　从整辆车开始</a></h4>
+                <p class="words">完成录像的时候充分录入表情细节, 然后最好30秒一镜到底跑完全部内容,一开始不要聚焦湖面,直接远景看见骑车开始,而且在过程里面需要充分自然的展示表情</p>
+                <p class="words">最终也没也要有定妆照片</p>
+                <p class="reply"><strong>制作进展</strong>开场把前后轮都收进画面，再移向后座。车速保持自然，沿途的雾、枫叶、雪和樱花在半分钟里轮流经过。两人的定妆照另存成一册。</p>
+              </div>
+              <div class="exchange">
+                <h4><a href="letters.html#round-24">第 24 轮　眨一下眼，再喊声鲸鲸</a></h4>
+                <p class="words">视频制作的时候稍微俏皮一些,</p>
+                <p class="reply"><strong>制作进展</strong>大肥鱼一手端碗，一手举筷子，喊完第一声「鲸鲸」眨了眨眼。大小姐听见了，仍望着前路，嘴角却扬了起来。到了雪里，同一句话又轻轻问了一遍。</p>
+              </div>
+            </details>
+            <div class="study-links">
+              <a class="scene-link" data-film="one-take" href="film/one-take.mp4" data-compact="film/one-take.av1.mp4" aria-haspopup="dialog">看 30 秒一镜到底 <svg class="icon" aria-hidden="true"><use href="#play"/></svg></a>
+              <a class="scene-link" id="watch" data-film="film" href="film/lake-letters.mp4" data-compact="film/lake-letters.av1.mp4" aria-haspopup="dialog">看 64 秒宣传片 <svg class="icon" aria-hidden="true"><use href="#play"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="signoff">
+      <img src="images/postmark.svg" width="270" height="166" alt="">
+      <div><h3>写在湖畔的二十四轮对话</h3><p>54 条创作原话，附每一轮的回应或修改摘要。</p></div>
+      <a class="action" href="letters.html#dialogue">翻阅创作手记 <svg class="icon" aria-hidden="true"><use href="#arr"/></svg></a>
     </div>
   </section>
-  <section class="dispatch" aria-labelledby="letter">
-    <div>
-      <h2 id="letter">第十六轮，骑进雾里</h2>
-      <blockquote>“雾气团差了一些,你修改下,不是一大片雾,是一团一团的,带来那种神秘的穿越感觉”</blockquote>
-      <p>这句话之后，东湾的雾散成了 36 团。骑进雾里，还能从空隙里望见对岸的钟楼。</p>
-      <a class="read" href="letters.html#round-16">读十八轮创作手记 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
+  <section id="portraits" aria-labelledby="portrait-title">
+    <div class="section-heading">
+      <h2 id="portrait-title">角色定妆照</h2>
+      <a class="read" href="ride/portrait-report.html">翻开对照手册 <svg class="icon" aria-hidden="true"><use href="#arr"/></svg></a>
     </div>
-    <a href="ride/index.html?shot=mistBay&amp;t=50" data-ride>
-      <picture>
-        <source type="image/avif" sizes="(max-width: 920px) 89vw, (max-width: 1540px) 50vw, 762px" srcset="images/mist-736.avif 736w, images/mist-1024.avif 1024w, images/mist-1540.avif 1540w">
-        <img decoding="async" width="1540" height="915" loading="lazy" src="images/mist.webp" alt="从斜后方跟着两人骑进东湾的晨雾">
-      </picture>
-      <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 从雾湾出发</span>
-    </a>
+    <p class="album-note">点小图换一个角度，点大图看高清原照。选好喜欢的表情，还能在 3D 里接着转一转。</p>
+    <div class="sittings">
+      <article class="sitting" aria-labelledby="portrait-claude">
+        <figure class="studio-print">
+          <a class="expand" href="portraits/claude.webp" data-picture="Claude 大小姐 · 正面"><img src="portraits/claude-960.webp" alt="金色眼睛与白色立领，长发在两侧散开" width="960" height="960" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+          <figcaption>
+            <h3 id="portrait-claude">Claude 大小姐</h3>
+            <span class="sitting-label" aria-live="polite">正面</span>
+            <a class="pose-link" href="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=0&amp;pitch=0&amp;time=6.21&amp;zoom=0.878&amp;x=0&amp;y=-0.018">转动 3D <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </figcaption>
+        </figure>
+        <div class="proofs" role="group" aria-label="Claude 大小姐的定妆照">
+          <a href="portraits/claude.webp" data-preview="portraits/claude-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=0&amp;pitch=0&amp;time=6.21&amp;zoom=0.878&amp;x=0&amp;y=-0.018" data-label="正面" aria-label="正面" title="正面" aria-current="true">
+            <img src="portraits/claude-224.webp" width="224" height="224" alt="金色眼睛与白色立领，长发在两侧散开" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/left.webp" data-preview="portraits/left-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=-90&amp;pitch=0&amp;time=6.21&amp;zoom=0.89&amp;x=0&amp;y=-0.016" data-label="左向侧面" aria-label="左向侧面" title="左向侧面">
+            <img src="portraits/left-224.webp" width="224" height="224" alt="朝左的侧脸，耳后的橘发迎风扬起" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/right.webp" data-preview="portraits/right-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=90&amp;pitch=0&amp;time=6.21&amp;zoom=0.89&amp;x=0&amp;y=-0.016" data-label="右向侧面" aria-label="右向侧面" title="右向侧面">
+            <img src="portraits/right-224.webp" width="224" height="224" alt="朝右的侧脸，向日葵下露出水滴耳坠" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/sunflower.webp" data-preview="portraits/sunflower-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=36&amp;pitch=0&amp;time=3.38&amp;zoom=0.883&amp;x=0.005&amp;y=-0.015" data-label="斜侧开怀" aria-label="斜侧开怀" title="斜侧开怀">
+            <img src="portraits/sunflower-224.webp" width="224" height="224" alt="转向右前方，露出笑容" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/eyes.webp" data-preview="portraits/eyes-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=-26&amp;pitch=0&amp;time=8.5&amp;zoom=0.904&amp;x=0&amp;y=-0.011" data-label="合眼" aria-label="合眼" title="合眼">
+            <img src="portraits/eyes-224.webp" width="224" height="224" alt="轻轻合上双眼，发带飘过鬓角" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/shoulders.webp" data-preview="portraits/shoulders-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=hair&amp;angle=14&amp;pitch=0&amp;time=6.21&amp;zoom=0.611&amp;x=0&amp;y=-0.084" data-label="半身" aria-label="半身" title="半身">
+            <img src="portraits/shoulders-224.webp" width="224" height="224" alt="白纱褶领和深色蝴蝶结，胸前别着小向日葵" loading="lazy" decoding="async">
+          </a>
+        </div>
+      </article>
+      <article class="sitting" aria-labelledby="portrait-ds">
+        <figure class="studio-print">
+          <a class="expand" href="portraits/whaleseat.webp" data-picture="大肥鱼 DS 娘 · 举碗"><img src="portraits/whaleseat-960.webp" alt="坐在后座举起筷子和鲸鱼饭碗，鲸尾向左翘起" width="960" height="960" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+          <figcaption>
+            <h3 id="portrait-ds">大肥鱼 DS 娘</h3>
+            <span class="sitting-label" aria-live="polite">举碗</span>
+            <a class="pose-link" href="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=0&amp;pitch=0&amp;time=0.21&amp;zoom=0.603&amp;x=-0.088&amp;y=-0.133">转动 3D <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+          </figcaption>
+        </figure>
+        <div class="proofs" role="group" aria-label="大肥鱼 DS 娘的定妆照">
+          <a href="portraits/whaleseat.webp" data-preview="portraits/whaleseat-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=0&amp;pitch=0&amp;time=0.21&amp;zoom=0.603&amp;x=-0.088&amp;y=-0.133" data-label="举碗" aria-label="举碗" title="举碗" aria-current="true">
+            <img src="portraits/whaleseat-224.webp" width="224" height="224" alt="坐在后座举起筷子和鲸鱼饭碗，鲸尾向左翘起" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/dsface.webp" data-preview="portraits/dsface-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=0&amp;pitch=0&amp;time=2.29&amp;zoom=1.035&amp;x=0&amp;y=-0.006" data-label="正面" aria-label="正面" title="正面">
+            <img src="portraits/dsface-224.webp" width="224" height="224" alt="微笑的正面，蓝眼睛和雪白的蕾丝发带" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/curvel.webp" data-preview="portraits/curvel-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=-37&amp;pitch=9&amp;time=1.45&amp;zoom=0.892&amp;x=-0.026&amp;y=-0.02" data-label="左前方" aria-label="左前方" title="左前方">
+            <img src="portraits/curvel-224.webp" width="224" height="224" alt="往左看，举着筷子，蓝色发梢拂过肩头" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/curve.webp" data-preview="portraits/curve-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=52&amp;pitch=0&amp;time=2.29&amp;zoom=0.928&amp;x=0.007&amp;y=-0.014" data-label="右前方" aria-label="右前方" title="右前方">
+            <img src="portraits/curve-224.webp" width="224" height="224" alt="往右看，端着印有鲸鱼的白瓷碗" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/closed.webp" data-preview="portraits/closed-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=0&amp;pitch=0&amp;time=3.018&amp;zoom=0.923&amp;x=0&amp;y=-0.016" data-label="合眼" aria-label="合眼" title="合眼">
+            <img src="portraits/closed-224.webp" width="224" height="224" alt="弯着眼睛，像在闻米饭的香气" loading="lazy" decoding="async">
+          </a>
+          <a href="portraits/cheer.webp" data-preview="portraits/cheer-960.webp" data-camera="ride/portrait.html?shape=B&amp;mode=ds&amp;angle=0&amp;pitch=0&amp;time=0.21&amp;zoom=1.01&amp;x=0&amp;y=0.003" data-label="鲸鲸！" aria-label="鲸鲸！" title="鲸鲸！">
+            <img src="portraits/cheer-224.webp" width="224" height="224" alt="饭碗举到耳边，张大嘴欢呼" loading="lazy" decoding="async">
+          </a>
+        </div>
+      </article>
+    </div>
+    <div class="section-heading together">
+      <h3>四季合影</h3>
+      <a class="read" href="ride/portrait.html?shape=B&amp;mode=lake&amp;frame=pair">在车上看两人 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+    </div>
+    <div class="group-photos">
+      <figure>
+        <a class="expand" href="portraits/two.webp" data-picture="四季合影 · 盛夏"><img src="portraits/two-688.webp" alt="大小姐骑车掠过花岸，大肥鱼举起饭碗" width="688" height="688" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+        <figcaption>盛夏<a class="pose-link" href="ride/portrait.html?shape=B&amp;mode=lake&amp;angle=90&amp;pitch=2&amp;time=0.62&amp;zoom=0.17&amp;x=-0.14&amp;y=-0.59">同角度 3D <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a></figcaption>
+      </figure>
+      <figure>
+        <a class="expand" href="portraits/gold.webp" data-picture="四季合影 · 金秋"><img src="portraits/gold-688.webp" alt="两人骑到枫树下，车篮盛着白花" width="688" height="688" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+        <figcaption>金秋<a class="pose-link" href="ride/portrait.html?shape=B&amp;mode=lake&amp;angle=73&amp;pitch=2&amp;time=108.36&amp;zoom=0.173&amp;x=-0.13&amp;y=-0.578">同角度 3D <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a></figcaption>
+      </figure>
+      <figure>
+        <a class="expand" href="portraits/snow.webp" data-picture="四季合影 · 冬雪"><img src="portraits/snow-688.webp" alt="两人骑过落雪的湖岸，远处是白色的山坡" width="688" height="688" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+        <figcaption>冬雪<a class="pose-link" href="ride/portrait.html?shape=B&amp;mode=lake&amp;angle=90&amp;pitch=2&amp;time=219.37&amp;zoom=0.176&amp;x=-0.14&amp;y=-0.587">同角度 3D <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a></figcaption>
+      </figure>
+      <figure>
+        <a class="expand" href="portraits/petal.webp" data-picture="四季合影 · 春樱"><img src="portraits/petal-688.webp" alt="樱花树下，两人和一辆绿色单车" width="688" height="688" loading="lazy" decoding="async"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg></a>
+        <figcaption>春樱<a class="pose-link" href="ride/portrait.html?shape=B&amp;mode=lake&amp;angle=83&amp;pitch=2&amp;time=275.01&amp;zoom=0.175&amp;x=-0.145&amp;y=-0.582">同角度 3D <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a></figcaption>
+      </figure>
+    </div>
   </section>
 </main>
 <footer class="wrap bottom">
@@ -132,18 +562,22 @@
 </footer>
 <dialog id="cinema" aria-labelledby="film-title">
   <header>
-    <h2 id="film-title">湖光来信 <span>· 晴岚</span></h2>
+    <h2 id="film-title">湖光来信 <span>· 一镜四季</span></h2>
+    <nav class="film-choices" aria-label="切换影片">
+      <button data-version="one-take" aria-pressed="true">30 秒 · 一镜到底</button>
+      <button data-version="film" aria-pressed="false">64 秒 · 宣传片</button>
+    </nav>
     <form method="dialog"><button aria-label="关闭宣传片" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
   </header>
-  <video controls playsinline preload="none" width="1920" height="1080" aria-label="湖光来信四季骑行宣传片，时长一分零四秒">
-    <track kind="captions" srclang="zh" label="中文（含声音说明）" data-src="film/lake-letters.zh.vtt">
+  <video controls playsinline preload="none" width="1920" height="1080" aria-label="湖光来信四季骑行短片，时长 30 秒">
+    <track kind="captions" srclang="zh" label="中文（含声音说明）" data-src="film/one-take.zh.vtt">
   </video>
   <p class="film-caption"><span role="status">戴上耳机，听她喊鲸鲸。</span><a class="read" data-ride href="ride/index.html">开始 3D 骑行 <svg class="icon" aria-hidden="true"><use href="#arr"/></svg></a></p>
 </dialog>
 <dialog id="lightbox" aria-labelledby="legend">
   <form method="dialog"><button class="shut" aria-label="关闭大图" autofocus><svg class="icon " aria-hidden="true"><use href="#close"/></svg></button></form>
   <img alt="" id="large">
-  <p><span id="legend"></span><a id="original" target="_blank" rel="noopener">查看原图 <svg class="icon " aria-hidden="true"><use href="#up"/></svg></a></p>
+  <p><span id="legend"></span><a id="turn-picture" hidden>转动 3D ↗</a><a id="original" target="_blank" rel="noopener">查看原图 <svg class="icon " aria-hidden="true"><use href="#up"/></svg></a></p>
 </dialog>
 </body>
 </html>

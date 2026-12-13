@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfaf3">
+<title>3D 角色定妆 · B 版 ｜ 湖光来信</title>
+<link rel="icon" href="../images/sun.svg">
+<style>@@css</style>
+</head>
+<body>
+<svg height="0" width="0" aria-hidden="true" style="position:absolute">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4.8v14c3-1 6-1.6 10 1.2 4-2.8 7-2.2 10-1.2v-14C19 4 16 3 12 6zm0 0v14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M4 15h5v5m11-5h-5v5"/></symbol>
+  <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .4 6M3 4v6h6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="duo" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><path d="M10 17c-4.8-.5-8-2.5-8-5 0-2.7 4.5-5 10-5s10 2.3 10 5c0 2.2-2.5 4-6.5 4.8M7 13l4 4-4 3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.5v15L19 12Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" stroke-width="2.2"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="../#portraits" aria-label="回到首页的角色定妆照"><img alt="湖光来信" src="../images/wordmark.svg"><span>角色定妆</span></a>
+  <div class="links">
+    <a id="report" href="portrait-report.html" target="_blank" rel="noopener"><svg><use href="#book"/></svg>对照手册</a>
+    <button id="fullscreen"><svg><use href="#expand"/></svg><span>全屏</span></button>
+  </div>
+</header>
+<main>
+  <section class="studio" aria-label="模型观察台">
+    <div class="toolbar">
+      <div class="tabset" role="group" aria-label="显示方式" id="modes">
+        <button data-mode="hair" aria-pressed="true">定妆</button>
+        <button data-mode="form" aria-pressed="false">去发</button>
+        <button data-mode="clay" aria-pressed="false">素模</button>
+        <button data-mode="parts" aria-pressed="false" title="分开或合拢眼球、虹膜和眼睑"><span>眼部</span>结构</button>
+        <button data-mode="lake" aria-pressed="false">骑行</button>
+      </div>
+      <div class="actions">
+        <button aria-label="慢转" id="rotate" aria-pressed="false" title="慢速环绕，拖动即可停止"><svg><use href="#orbit"/></svg><span>慢转</span></button>
+        <button id="reset" aria-label="复位" title="重置相机，双击画面或按 R"><svg><use href="#reset-icon"/></svg><span>复位</span></button>
+        <button id="save" aria-label="存图" title="保存当前角度的高清对照图" disabled><svg><use href="#download"/></svg><span>存图</span></button>
+      </div>
+    </div>
+    <div id="stage" tabindex="0" aria-label="按住拖动旋转，滚轮缩放，按住 Shift 拖动平移。方向键可旋转。">
+      <div class="view" id="base" hidden>
+        <canvas id="reference" aria-label="左侧对照"></canvas>
+        <div class="plate" id="prior-tag">B  ·  上版</div>
+      </div>
+      <div class="view" id="current">
+        <canvas id="model" aria-label="三维人物"></canvas>
+        <div class="plate" id="tag"></div>
+      </div>
+      <div id="closeups" role="group" aria-label="局部观察">
+        <button data-detail="forehead" aria-pressed="false" title="从斜后方观察额头">额头<span>与眉骨</span></button>
+        <button data-detail="eye" aria-pressed="false" title="再次点击回到全脸">眼部<span>特写</span></button>
+        <button data-detail="cheek" aria-pressed="false" title="查看眼下到下巴的连续曲线">脸颊</button>
+        <button data-detail="ear" aria-pressed="false" title="观察耳轮、耳垂与耳饰">耳廓</button>
+        <button id="other-eye" hidden>换眼</button>
+        <button data-detail="chin" aria-pressed="false" title="再次点击回到全脸"><span>嘴唇与</span>下巴</button>
+        <button data-detail="neck" aria-pressed="false" title="查看下颌与颈部衔接">颈部</button>
+      </div>
+      <div id="contact" role="group" aria-label="手部视角" hidden>
+        <button data-grip="-88,14">虎口</button>
+        <button data-grip="-104,-57">掌心</button>
+        <button data-grip="29,67">手背</button>
+        <button data-grip="32,19">指节</button>
+        <button id="switch-hand">看左手</button>
+      </div>
+      <div id="assembly" role="group" aria-label="眼部结构" hidden>
+        <button id="join">合拢</button>
+        <input id="spread" type="range" min="0" max="1" value="1" step=".01" aria-label="眼球、虹膜与眼睑的间距">
+        <button id="apart">拆开</button>
+      </div>
+      <div id="camera-panel">
+        <div id="angles" hidden>
+          <div class="examples" role="group" aria-label="参考图的斜侧角度">
+            <button data-sample="42">42°</button><button data-sample="54">54°</button><button data-sample="59">59°</button><button data-sample="70">70°</button><button data-sample="115">115°</button>
+          </div>
+          <label>水平<input type="range" id="yaw" min="-180" max="180" step="1"></label>
+          <label>俯仰<input type="range" id="pitch" min="-90" max="90" step="1"></label>
+        </div>
+        <button class="readout" id="coords" aria-expanded="false" aria-controls="angles" title="精确调角度，或切换几个容易观察轮廓的视角"></button>
+      </div>
+      <div id="curtain" aria-live="polite"><img src="../portraits/sunflower-960.webp" alt=""><div><i></i><span id="status">正在载入三维模型…</span><button id="reload" hidden>重新载入</button></div></div>
+    </div>
+    <div class="desk">
+      <div class="preset" role="group" aria-label="观察角度" id="views">
+        <button data-yaw="0">正面</button><button data-yaw="30">30°</button><button data-yaw="45">45°</button><button data-yaw="60">60°</button>
+        <button data-yaw="-90">朝左</button><button data-yaw="90">朝右</button><button data-yaw="180">背面</button>
+        <button data-pitch="90">俯视</button><button data-pitch="-90">仰视</button>
+      </div>
+      <div id="zoom">
+        <button id="out" aria-label="缩小">−</button>
+        <input type="range" id="scale" min="-2.75" max="2.2" step="0.01" value="0" aria-label="缩放画面">
+        <button id="in" aria-label="放大">+</button>
+        <button id="one" title="回到原始倍率">100%</button>
+      </div>
+    </div>
+  </section>
+  <aside aria-label="角色调整">
+    <div class="intro"><span class="eyebrow" id="edition">B 版 · 3D 细节</span><h1 id="character">Claude 大小姐</h1></div>
+    <div class="choices" role="group" aria-label="选择观察部位">
+      <button class="choice" data-view="hair" data-surface="hair">
+        <img alt="" src="../portraits/sunflower-224.webp">
+        <span class="words"><span>整体定妆</span><small>看全脸与头身比例</small></span><svg><use href="#check"/></svg>
+      </button>
+      <button class="choice" data-view="cheek" data-surface="clay">
+        <img alt="" src="../portraits/study/claycheek-224.webp">
+        <span class="words"><span>脸颊曲线</span><small>眼下、嘴角与下巴</small></span><svg><use href="#check"/></svg>
+      </button>
+      <button class="choice" data-view="ear" data-surface="form">
+        <img alt="" src="../portraits/study/formear-224.webp">
+        <span class="words"><span>耳廓结构</span><small>耳轮、耳甲腔与耳垂</small></span><svg><use href="#check"/></svg>
+      </button>
+      <button class="choice" data-view="neck" data-surface="hair">
+        <img alt="" src="../portraits/study/hairneck-224.webp">
+        <span class="words"><span>下颌颈线</span><small>看耳坠与衣领的位置</small></span><svg><use href="#check"/></svg>
+      </button>
+      <button class="choice" data-view="hand" data-surface="hair">
+        <img alt="" src="../portraits/study/hairhand-224.webp">
+        <span class="words"><span>双手握把</span><small>虎口、掌根与指节</small></span><svg><use href="#check"/></svg>
+      </button>
+      <button class="choice" data-view="ds" data-surface="ds">
+        <img alt="" src="../portraits/whaleseat-224.webp">
+        <span class="words"><span>大肥鱼</span><small>鲸尾、蝴蝶结和饭碗</small></span><svg><use href="#check"/></svg>
+      </button>
+    </div>
+    <div class="contrast" id="contrast">
+      <button id="compare" aria-pressed="false"><svg><use href="#duo"/></svg><span>并排对照</span></button>
+      <button class="hold" id="hold" title="按住空格也能看同一头型的修改前效果"><svg><use href="#eye"/></svg>按住看上版</button>
+    </div>
+    <div class="express">
+      <div class="mini"><span id="performance">表情</span><button id="animate" aria-pressed="false"><svg><use href="#play"/></svg><span>播放动作</span></button></div>
+      <div class="faces tabset" id="expressions" role="group" aria-label="表情">
+        <button data-time="6.21" aria-pressed="true">微笑</button><button data-time="3.14" aria-pressed="false">开怀</button><button data-time="8.446" aria-pressed="false">半眨</button><button data-time="8.496" aria-pressed="false">闭眼</button>
+      </div>
+      <div class="take" id="whale-views" hidden><button id="whale-portrait">表情近景</button><button id="whale-seat">后座全景</button></div>
+      <div class="take" id="take" hidden><button id="original">近景机位</button><button id="riders">看全车</button></div>
+    </div>
+    <div class="tips">
+      <p id="description"></p>
+      <p class="desktop">拖动旋转，滚轮缩放，Shift 拖动平移。<br>按 1 至 6 切换部位<span id="shortcuts">，按住空格看上版</span>。</p>
+      <p class="mobile">点画面右下角调角度。双指缩放或平移，双击复位。</p>
+    </div>
+  </aside>
+</main>
+<div id="notice" role="status" hidden></div>
+@@scene
+<script src="portrait.js?v=1"></script>
+</body>
+</html>

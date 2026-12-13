@@ -1,5 +1,6 @@
 import {Box3, Color, DoubleSide, Matrix4, Mesh, OrthographicCamera, Scene, ShaderMaterial, Vector3} from 'three'
 import {galleryLens} from './lens.js'
+import {clayStudy} from './portrait/forms.js'
 
 const mm=value=>Math.round(value*1e5)/100
 const clay=new ShaderMaterial({
@@ -63,14 +64,19 @@ export function headStudy(renderer,scene,ride,stage,metadata,highQuality){
   if(renderer.getClearAlpha())volume.background=new Color(0xf2efe9)
   const anchor=new Matrix4(),world=new Matrix4()
   const target=new Vector3()
-  let head,frame,shell,mode
+  const portraitVolume=new Scene()
+  portraitVolume.background=volume.background
+  const updatePortrait=clayStudy(ride.fitting,portraitVolume)
+  let head,frame,shell,mode,claude
 
   function select(pose,layer,angle){
     const {actor,rider,seconds}=pose
     const span=({shell:.352,form:.352,hair:.58,flow:actor==='ds'?1.02:3.55})[layer]
     if(!span)throw Error('未知头部图层 '+layer)
     mode=layer
+    claude=actor==='claude'
     ride.isolate(rider,layer==='shell'||layer==='form')
+    if(claude)ride.fitting.recipe(false,false)
     const model=ride.step(seconds,'figure')
     // Keep every part of the hairstyle in both dressed views. The rider's
     // torso and the bicycle would cover the entire head in the lower view.
@@ -103,7 +109,10 @@ export function headStudy(renderer,scene,ride,stage,metadata,highQuality){
     camera.bottom=-(camera.top=height/2)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    if(mode==='shell'){
+    if(mode==='shell'&&claude){
+      updatePortrait(false)
+      renderer.render(portraitVolume,camera)
+    }else if(mode==='shell'){
       shell.matrix.copy(frame.skin.matrixWorld)
       shell.matrixWorldNeedsUpdate=true
       renderer.render(volume,camera)

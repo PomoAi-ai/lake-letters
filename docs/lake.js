@@ -7,26 +7,226 @@ for (const link of document.querySelectorAll('a[data-ride]')) {
 }
 
 const byId = id => document.getElementById(id)
-const cover = byId('cover')
-if (cover) {
-  const seasons = document.querySelectorAll('[data-season]')
-  for (const button of seasons) {
-    button.addEventListener('click', () => {
-      const {season, place, time, alt} = button.dataset
-      for (const b of seasons) b.setAttribute('aria-pressed', String(b === button))
-      const stem = 'images/cover-' + season
-      byId('season-source').srcset = [640, 896, 1280, 1800].map(width =>
-        stem + '-' + width + '.avif ' + width + 'w').join(', ')
-      cover.src = stem + '.webp'
-      cover.alt = alt
-      const label = button.querySelector('span').textContent + ' · ' + place
-      byId('caption').textContent = label
-      byId('moment').textContent = time
-      byId('season-photo').href = cover.src
-      byId('season-photo').dataset.picture = label
-      byId('depart').href = rideUrl('?region=' + season)
-    })
+// The still paints first. The same player stays mounted in the postcard,
+// in fullscreen and while the reader is looking at the making-of.
+function mountCard() {
+  const screen = byId('ride-screen')
+  const cover = byId('cover')
+  const load = byId('load-status')
+  const box = screen.querySelector('.card-message')
+  const retry = byId('retry')
+  const buttons = Array.from(document.querySelectorAll('[data-season]'))
+  const play = byId('card-play')
+  const sound = byId('card-sound')
+  const full = byId('card-full')
+  const depart = byId('depart')
+  const standalone = byId('standalone')
+  const file = location.protocol === 'file:'
+  const origin = file ? '*' : location.origin
+  let frame, ready = false, inView = false, expanded = false, focusBack
+  let selected = 0, first = 0, failed = false, startupTimer
+  const seconds = buttons.map(button => {
+    const [m,s] = button.dataset.time.split(':').map(Number)
+    return m * 60 + s
+  })
+
+  function send(postcard, extra = {}) {
+    if (ready) frame.contentWindow.postMessage({postcard, ...extra}, origin)
   }
+  function label(button, text) {
+    button.title = text
+    button.setAttribute('aria-label', text)
+  }
+  function season(index) {
+    selected = index
+    const button = buttons[index]
+    const {season, place, alt} = button.dataset
+    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
+    byId('caption').textContent = button.querySelector('span').textContent + ' · ' + place
+    if (!ready) {
+      const stem = 'images/cover-' + season
+      byId('season-source').srcset = [640,896,1280,1800].map(w => stem+'-'+w+'.avif '+w+'w').join(', ')
+      cover.src = stem+'.webp'
+      cover.alt = alt
+    }
+    standalone.href = depart.href = full.href = rideUrl('?region='+season)
+  }
+  function clock(t) {
+    byId('moment').textContent = [Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')
+    screen.parentElement.style.setProperty('--elapsed', t / 360)
+    const index = t<78 || t>=331 ? 0 : t<173 ? 1 : t<258 ? 2 : 3
+    if (index !== selected) season(index)
+  }
+  buttons.forEach((button,index) => button.addEventListener('click', () => {
+    season(index)
+    clock(seconds[index])
+    send('season',{seconds:seconds[index]})
+    if (!inView || screen.getBoundingClientRect().top < 0) screen.scrollIntoView({block:'center'})
+  }))
+
+  function error(message) {
+    clearTimeout(startupTimer)
+    failed = true
+    ready = false
+    load.hidden = play.hidden = sound.hidden = true
+    screen.classList.remove('live')
+    frame.remove()
+    box.firstElementChild.textContent = message
+    box.hidden = retry.hidden = false
+    byId('ride-hint').textContent = '3D 暂未启动，仍可看宣传片'
+  }
+  function start() {
+    failed = false
+    box.hidden = retry.hidden = true
+    load.hidden = false
+    load.textContent = '载入 3D'
+    byId('ride-hint').textContent = '一圈 6 分钟 · 3D 首次载入约 81 MiB'
+    first = selected
+    frame = document.createElement('iframe')
+    frame.id = 'lake-card'
+    frame.title = 'Claude 大小姐和大肥鱼的四季环湖 3D 骑行'
+    frame.inert = true
+    frame.allow = 'autoplay'
+    const src = file ? '../湖光来信.html' : 'ride/card.html'
+    frame.src = src + '?card=1&autoplay=0&region=' + buttons[first].dataset.season
+    screen.prepend(frame)
+    startupTimer = setTimeout(() => error('播放器没有响应，请检查网络后重试。'), 45000)
+  }
+  function display() {
+    const visible = (inView || expanded) && !document.hidden && !cinema.open && !viewer.open
+    if (visible && !frame && !failed) start()
+    if (ready) {
+      frame.inert = !expanded
+      send('display',{visible,expanded})
+    }
+  }
+  retry.onclick = start
+  play.onclick = () => send('play')
+  sound.onclick = () => send('sound')
+
+  addEventListener('message', event => {
+    if (!frame || event.source !== frame.contentWindow) return
+    if (event.origin !== location.origin && !(file && event.origin === 'null')) return
+    const data = event.data
+    switch (data?.postcard) {
+      case 'loading':
+        clearTimeout(startupTimer)
+        if (!ready && data.message) {
+          const progress = data.message.match(/\d+%/)
+          load.textContent = progress ? '3D ' + progress[0] : '场景绘制中'
+          if (expanded) {
+            box.firstElementChild.textContent = data.message
+            box.hidden = false
+          }
+        }
+        break
+      case 'error':
+        error(data.message)
+        break
+      case 'ready':
+        clearTimeout(startupTimer)
+        ready = true
+        if (selected !== first) send('season',{seconds:seconds[selected]})
+        display()
+        break
+      case 'position':
+        if (!ready) break
+        if (!screen.classList.contains('live')) {
+          screen.classList.add('live')
+          box.hidden = load.hidden = true
+          play.hidden = sound.hidden = false
+          byId('ride-hint').textContent = '一圈 6 分钟 · 点扬声器听配乐'
+          if (expanded) frame.focus({preventScroll:true})
+        }
+        clock(data.seconds)
+        play.classList.toggle('paused',!data.playing)
+        label(play, data.playing ? '暂停骑行' : '继续骑行')
+        sound.setAttribute('aria-pressed', String(data.audible))
+        label(sound, data.audible ? '关闭配乐和鲸鲸声' : '开启配乐和鲸鲸声')
+        break
+      case 'exit':
+        leave()
+        break
+    }
+  })
+  function enlarge(on) {
+    if (on === expanded) return
+    expanded = on
+    screen.classList.toggle('expanded', on)
+    label(full, on ? '退出全屏' : '全屏骑行')
+    display()
+    if (!failed && !ready) {
+      box.firstElementChild.textContent = load.textContent
+      box.hidden = !on
+    }
+    if (on) (ready ? frame : full).focus({preventScroll:true})
+    else focusBack.focus({preventScroll:true})
+  }
+  function leave() {
+    if (document.fullscreenElement === screen) document.exitFullscreen()
+    else enlarge(false)
+  }
+  function enter(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    if (expanded) return leave()
+    focusBack = event.currentTarget
+    if (document.fullscreenEnabled) screen.requestFullscreen().catch(() => enlarge(true))
+    else enlarge(true)
+  }
+  full.addEventListener('click', enter)
+  depart.addEventListener('click', enter)
+  document.addEventListener('fullscreenchange', () => enlarge(document.fullscreenElement === screen))
+  document.addEventListener('keydown', event => {
+    if (expanded && event.key === 'Escape') leave()
+  })
+  document.addEventListener('visibilitychange', display)
+  const modal = new MutationObserver(display)
+  for (const dialog of [cinema,viewer]) modal.observe(dialog, {attributes:true, attributeFilter:['open']})
+  const observe = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .4
+    display()
+  }, {threshold:.4})
+  const observeCover = () => requestAnimationFrame(() => observe.observe(screen))
+  if (cover.complete) observeCover()
+  else {
+    cover.addEventListener('load', observeCover, {once:true})
+    cover.addEventListener('error', observeCover, {once:true})
+  }
+}
+
+// Leave each photo as an ordinary link when scripts are unavailable.
+for (const sitting of document.querySelectorAll('.sitting')) {
+  const proof = sitting.querySelector('.expand')
+  const turns = sitting.querySelector('.pose-link')
+  const title = sitting.querySelector('h3').textContent
+  const label = sitting.querySelector('.sitting-label')
+  const still = proof.querySelector('img')
+  const choices = Array.from(sitting.querySelectorAll('[data-preview]'))
+  function pick(item) {
+    for (const other of choices) other.removeAttribute('aria-current')
+    item.setAttribute('aria-current','true')
+    proof.href = item.href
+    proof.dataset.picture = title+' · '+item.dataset.label
+    turns.href = item.dataset.camera
+    label.textContent = item.dataset.label
+    still.alt = item.querySelector('img').alt
+    still.src = item.dataset.preview
+  }
+  choices.forEach((item, index) => {
+    item.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      event.preventDefault()
+      pick(item)
+    })
+    item.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      event.preventDefault()
+      const next = choices[(index + (event.key === 'ArrowLeft' ? -1 : 1) + choices.length) % choices.length]
+      next.focus()
+      pick(next)
+    })
+  })
 }
 
 const viewer = byId('lightbox')
@@ -39,6 +239,12 @@ for (const picture of document.querySelectorAll('[data-picture]')) {
     large.alt = picture.querySelector('img').alt
     byId('legend').textContent = picture.dataset.picture
     byId('original').href = picture.href
+    const turn = byId('turn-picture')
+    if (turn) {
+      const pose = picture.closest('figure')?.querySelector('.pose-link')
+      turn.hidden = !pose
+      if (pose) turn.href = pose.href
+    }
     viewer.showModal()
   })
 }
@@ -51,7 +257,12 @@ viewer.addEventListener('close', () => large.removeAttribute('src'))
 // Keep the film off the network until a visitor opens it.
 const cinema = byId('cinema')
 if (cinema) {
-  const watch = byId('watch')
+  const versions = {
+    'one-take': { link: byId('short-film'), name: '一镜四季', length: '30 秒', poster: 'one-take' },
+    film: { link: byId('watch'), name: '晴岚', length: '64 秒', poster: 'poster' }
+  }
+  const choices = Array.from(cinema.querySelectorAll('[data-version]'))
+  let current, request = 0
   const film = cinema.querySelector('video')
   const tip = cinema.querySelector('[role="status"]')
   const message = tip.textContent
@@ -93,16 +304,15 @@ if (cinema) {
   })
   // Ask about 60 fps before selecting a stream. No media URLs are attached
   // until the visitor opens the film.
-  const compact = watch.dataset.compact
   const video = {
     contentType: 'video/mp4; codecs="av01.0.09M.10"',
     width: 1920, height: 1080, bitrate: 8000000, framerate: 60
   }
   const audio = { contentType: 'audio/mp4; codecs="mp4a.40.2"', channels: '2', bitrate: 192000, samplerate: 48000 }
-  const preferred = navigator.mediaCapabilities && film.canPlayType(video.contentType)
+  const canUseAV1 = navigator.mediaCapabilities && film.canPlayType(video.contentType)
     ? navigator.mediaCapabilities.decodingInfo({ type: 'file', video, audio })
-      .then(info => info.supported && info.smooth ? compact : watch.href, () => watch.href)
-    : Promise.resolve(watch.href)
+      .then(info => info.supported && info.smooth, () => false)
+    : Promise.resolve(false)
 
   function playFilm(url) {
     if (!cinema.open) return
@@ -114,39 +324,60 @@ if (cinema) {
   }
   film.onerror = () => {
     if (!cinema.open) return
-    if (film.getAttribute('src') === compact) playFilm(watch.href)
+    const link = versions[current].link
+    if (film.getAttribute('src') === link.dataset.compact) playFilm(link.href)
     else tip.textContent = '影片未能载入，请重新打开。'
   }
   film.onplaying = () => { tip.textContent = message }
-  function project() {
+  function project(key) {
+    if (cinema.open && current === key) return
+    const id = ++request
+    current = key
+    const version = versions[key]
+    const { link, name, length, poster } = version
     call.pause()
+    film.pause()
     tip.textContent = message
-    film.poster = 'film/poster.webp'
-    if (location.protocol !== 'file:') captions.src = captions.dataset.src
-    cinema.showModal()
-    preferred.then(playFilm)
+    byId('film-title').querySelector('span').textContent = '· ' + name
+    for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.version === key))
+    film.poster = 'film/' + poster + '.webp'
+    film.setAttribute('aria-label', '湖光来信 · ' + name + '，时长 ' + length)
+    if (location.protocol !== 'file:') captions.src = link.href.replace(/\.mp4$/, '.zh.vtt')
+    if (!cinema.open) cinema.showModal()
+    canUseAV1.then(compact => {
+      if (id === request) playFilm(compact ? link.dataset.compact : link.href)
+    })
   }
-  watch.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-    event.preventDefault()
-    project()
+  for (const link of document.querySelectorAll('a[data-film]')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      event.preventDefault()
+      project(link.dataset.film)
+    })
+  }
+  for (const button of choices) button.addEventListener('click', () => {
+    project(button.dataset.version)
+    if (Object.hasOwn(versions, location.hash.slice(1))) history.replaceState(null, '', '#' + current)
   })
   cinema.addEventListener('click', event => {
     if (event.target === cinema) cinema.close()
   })
   cinema.addEventListener('close', () => {
+    request++
     film.pause()
     film.removeAttribute('src')
     film.load()
-    if (location.hash === '#film') history.replaceState(null, '', location.href.split('#')[0])
+    if (Object.hasOwn(versions, location.hash.slice(1))) history.replaceState(null, '', location.href.split('#')[0])
   })
   function followFilmLink() {
-    if (location.hash === '#film') {
-      if (!cinema.open) project()
+    const key = location.hash.slice(1)
+    if (Object.hasOwn(versions, key)) {
+      project(key)
     } else if (cinema.open) cinema.close()
   }
   addEventListener('hashchange', followFilmLink)
   followFilmLink()
+  mountCard()
 }
 
 // Index the author's messages only. Captions and editorial notes stay separate.
@@ -246,4 +477,27 @@ if (field) {
     }
   })
   updateLocation()
+}
+
+// The text under the centre of the viewport selects the matching plate.
+const worklog = document.querySelector('.worklog')
+if (worklog) {
+  const steps = Array.from(worklog.querySelectorAll('.step'))
+  const records = steps.map(step => step.querySelector('.record'))
+  const spread = matchMedia('(min-width:921px) and (min-height:610px)')
+  let current
+  function showPlate() {
+    if (!spread.matches) return
+    const next = records.findLastIndex(record => record.getBoundingClientRect().top <= innerHeight / 2)
+    const step = steps[Math.max(next,0)]
+    if (step === current) return
+    if (current) current.classList.remove('current')
+    step.classList.add('current')
+    current = step
+  }
+  worklog.classList.add('enhanced')
+  addEventListener('scroll', showPlate, {passive:true})
+  addEventListener('resize', showPlate)
+  worklog.addEventListener('toggle', showPlate, true)
+  showPlate()
 }

@@ -58,6 +58,7 @@ function fold(group,cheek) {
 }
 
 function shoulder(group) {
+  group.userData.collar=new Vector3()
   return deformPositions(group,p=>{
     const rest=p.slice(), w=new Float32Array(p.length/3)
     for(let j=0,i=0;j<w.length;j++,i+=3) {
@@ -65,6 +66,7 @@ function shoulder(group) {
       w[j]=ease(p[i+1],1.002,1.286)*(1-ease(p[i],.038,.167))
     }
     return (x,y,z)=>{
+      group.userData.collar.set(x,y,z)
       for(let j=0,i=0;j<w.length;j++,i+=3) {
         const f=w[j]
         p[i]=rest[i]+x*f

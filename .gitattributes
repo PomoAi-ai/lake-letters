@@ -11,3 +11,4 @@
 # Keep bundled Three.js shader literals intact.
 docs/ride/viewer.js linguist-generated=true -whitespace
 docs/ride/shore.js linguist-generated=true -whitespace
+docs/ride/portrait.js linguist-generated=true -whitespace

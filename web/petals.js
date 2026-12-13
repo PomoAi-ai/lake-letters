@@ -80,8 +80,8 @@ mat2 rot(float a) {
 }
 float distanceToFace(vec3 p,vec3 eye,vec3 ray,float depth) {
   vec3 h=p-eye;
-  float d=clamp(dot(h,ray),.0,depth);
-  return length(h-ray*d);
+  float d=max(.0,dot(h,ray));
+  return length(h-ray*d)+max(.0,depth-d-.19);
 }
 void main() {
   float loop=season/${lapSeconds.toFixed(1)};

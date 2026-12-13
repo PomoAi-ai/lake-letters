@@ -13,28 +13,58 @@ function inlineBytes(text) {
   return bytes
 }
 
-// Reconstruct the original vertex bytes before Three creates any attributes.
-function stripDecoder(parser) {
-  return {
-    name: deltaExtension,
-    loadBufferView(index) {
-      const layout = parser.json.bufferViews[index].extensions?.[deltaExtension]
-      if (!layout) return null
-      return parser.getDependency('buffer', layout.buffer).then(async buffer => {
-        const data = new Uint8Array(buffer, layout.byteOffset, layout.byteLength)
-        const bytes = await MeshoptDecoder.decodeGltfBufferAsync(layout.count, layout.byteStride, data, layout.mode)
-        restore(bytes, layout)
-        return bytes.buffer
-      })
-    },
+// Start the two independent grooms while meshopt is unpacking the lake.
+// A local single-file copy uses the identical numeric path in hair.js.
+const decoderURL = 'shore.js?v=4'
+async function prepareHair(curves, long, high) {
+  const worker = new Worker(decoderURL)
+  try {
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = event => resolve(event.data)
+      worker.onerror = event => reject(new Error('无法生成发丝。' + event.message))
+      worker.postMessage({guides:curves.filter(([tail])=>Boolean(tail)===long), long, high})
+    })
+  } finally {
+    worker.terminate()
   }
 }
 
-export async function readScene() {
-  const bytes = await sceneBytes()
-  // The loader result also owns a parser cache and the entire compressed
-  // binary body. Only the scene belongs to the running player.
-  const {scene} = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(stripDecoder).parseAsync(bytes, '')
+// Read the compressed views in place. Giving the entire GLB to GLTFLoader
+// would copy its binary chunk before allocating the decoded attributes.
+export async function readScene(highQuality) {
+  const buffer = await sceneBytes()
+  const header = new DataView(buffer)
+  const length = header.getUint32(12, true)
+  const body = 28 + length
+  if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 ||
+      header.getUint32(8, true) !== buffer.byteLength ||
+      header.getUint32(16, true) !== 0x4e4f534a || header.getUint32(body-4, true) !== 0x004e4942 ||
+      header.getUint32(body-8, true) !== buffer.byteLength-body) throw Error('场景 GLB 分块不完整。')
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)))
+  const loader = new GLTFLoader()
+  for (const name of ['KHR_meshopt_compression', deltaExtension]) {
+    loader.register(() => ({
+      name,
+      loadBufferView(index) {
+        const layout = json.bufferViews[index].extensions[name]
+        if (!layout) return null
+        const data = new Uint8Array(buffer, body + layout.byteOffset, layout.byteLength)
+        return MeshoptDecoder.decodeGltfBufferAsync(layout.count, layout.byteStride, data, layout.mode)
+          .then(bytes => {
+            if (name === deltaExtension) restore(bytes, layout)
+            return bytes.buffer
+          })
+      }
+    }))
+  }
+  const jobs = [loader.parseAsync(json, '')]
+  if (source.dataset.lengths) {
+    const curves = json.scenes[json.scene].extras.groom
+    if (!curves.length) throw Error('模型缺少发丝导向曲线。')
+    for (const long of [false,true]) jobs.push(prepareHair(curves, long, highQuality))
+  }
+  const [{scene}, ...silk] = await Promise.all(jobs)
+  if (silk.length) scene.userData.silk = silk
   return scene
 }
 
@@ -61,16 +91,15 @@ async function sceneBytes() {
 }
 
 async function readParts(files) {
-  const size = Number(source.dataset.bytes)
   const sizes = source.dataset.packed.split(' ').map(Number)
-  if (!Number.isSafeInteger(size) || size <= 0 || sizes.length !== files.length ||
-      sizes.some(n => !Number.isSafeInteger(n) || n <= 0)) throw new Error('缺少场景分片大小。')
-  const scene = new Uint8Array(size)
-  const span = Math.ceil(size / files.length)
+  const lengths = source.dataset.lengths.split(' ').map(Number)
+  if ([sizes,lengths].some(list => list.length !== files.length ||
+      list.some(n => !Number.isSafeInteger(n) || n <= 0))) throw new Error('缺少场景分片大小。')
+  const scene = new Uint8Array(lengths.reduce((sum,n)=>sum+n,0))
   const total = sizes.reduce((a, b) => a + b)
   const status = document.getElementById('status')
   const controller = new AbortController()
-  const worker = new Worker('shore.js')
+  const worker = new Worker(decoderURL)
   let received = 0, percent = -1, done = 0
   const assembled = new Promise((resolve, reject) => {
     worker.onerror = () => reject(new Error('无法启动场景解码器，请检查 shore.js。'))
@@ -100,8 +129,8 @@ async function readParts(files) {
       }
     }
     if (used !== input.length) throw new Error('场景分片不完整 ' + file)
-    const offset = span * index
-    worker.postMessage({input, offset, size: Math.min(span, size - offset)}, [input.buffer])
+    const offset = lengths.slice(0,index).reduce((sum,n)=>sum+n,0)
+    worker.postMessage({input, offset, size:lengths[index]}, [input.buffer])
   }
 
   try {

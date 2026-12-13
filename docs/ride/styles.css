@@ -409,3 +409,9 @@ body:has(#axes:not([hidden])) h1 {display:none}
 }
 
 .ui-hidden #axes, body:not(.ready) #axes {display:none}
+/* Fullscreen is hosted by the homepage. The control also closes its
+   viewport-sized alternative on phones without a fullscreen API. */
+.postcard .tools [data-action="fullscreen"] { display:grid }
+@media(max-width:389px) {
+  .postcard:has(#study:not([hidden])) .tools [data-action="out"] { display:none }
+}

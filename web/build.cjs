@@ -57,7 +57,6 @@ async function build() {
   fs.mkdirSync(website, { recursive: true })
   const data = await sceneData()
   const compressed = deflateSync(data, { level: 9 })
-  const sizes = chunks.map(name => fs.statSync(path.join(website, name)).size)
   fs.mkdirSync(output, { recursive: true })
   esbuild.buildSync({
     entryPoints: [path.join(__dirname, 'viewer.js')],
@@ -107,16 +106,52 @@ async function build() {
   for (const name of ['viewer.js', 'styles.css', 'alps.webp', 'poster.webp', 'portrait.webp']) {
     fs.copyFileSync(path.join(output, name), path.join(website, name))
   }
-  const preload = chunks.map(name => '<link rel="preload" as="fetch" crossorigin href="' + name + '">')
-  const publicPage = page.replace('data-src="lake.bin"',
-    `data-src="${chunks.join(' ')}" data-bytes="${data.length}" data-packed="${sizes.join(' ')}"`)
-    .replace('</head>', '  ' + preload.join('\n  ') + '\n</head>')
-    .replace('src="viewer.js"', 'src="viewer.js?v=2"')
-    .replace('href="styles.css"', 'href="styles.css?v=2"')
+  const span = Math.ceil(data.length / chunks.length)
+  const lengths = chunks.map((_,i)=>Math.min(span, data.length - i*span))
+  function playerPage(files, layout) {
+    const sizes = files.map(name => fs.statSync(path.join(website, name)).size)
+    const preload = files.map(name => '<link rel="preload" as="fetch" crossorigin href="' + name + '">')
+    return page.replace('data-src="lake.bin"',
+      `data-src="${files.join(' ')}" data-lengths="${layout.join(' ')}" data-packed="${sizes.join(' ')}"`)
+      .replace('</head>', '  ' + preload.join('\n  ') + '\n</head>')
+      .replace('src="viewer.js"', 'src="viewer.js?v=4"')
+      .replace('href="styles.css"', 'href="styles.css?v=3"')
+  }
+  const publicPage = playerPage(chunks,lengths)
     .replace('<h1>', '<h1><a class="home" href="../" aria-label="返回湖光来信首页">')
     .replace('</h1>', '</a></h1>')
   fs.writeFileSync(path.join(website, 'index.html'), publicPage)
-  console.log('已生成 docs/ride、gallery 和离线版湖光来信.html')
+
+  const prefix = path.join(website,'rider.bin')
+  let size
+  if(process.argv.includes('--scene') || process.argv.includes('--card')) {
+    const rider = await require('./card-scene.cjs')(data,2*span)
+    fs.writeFileSync(prefix,zstdCompressSync(rider, {
+      params: { [constants.ZSTD_c_compressionLevel]: 22 }
+    }))
+    size = rider.length
+  } else {
+    size = zstdDecompressSync(fs.readFileSync(prefix)).length
+  }
+  // The parent has already painted its own cover.
+  const card = playerPage(['rider.bin',...chunks.slice(2)], [size,...lengths.slice(2)])
+    .replace(/<picture>[\s\S]*?<\/picture>/, '<img id="poster" alt="">')
+  fs.writeFileSync(path.join(website, 'card.html'), card)
+  // Reuse the lake's scene and decoder in the turntable. Only this page
+  // bundles the comparison models, eye study and PNG export controls.
+  const studio = path.join(__dirname, 'portrait')
+  await esbuild.build({
+    entryPoints: [path.join(studio, 'app.js')],
+    outfile: path.join(website, 'portrait.js'),
+    bundle: true, minify: true, target: 'es2022', charset: 'utf8',
+    legalComments: 'inline', banner: { js: '/*!\n' + license + '\n*/' },
+  })
+  const [sceneTag] = publicPage.match(/<script id="scene-data"[^>]*><\/script>/)
+  const portrait = fs.readFileSync(path.join(studio, 'page.html'), 'utf8')
+    .replace('@@css', () => fs.readFileSync(path.join(studio, 'dress.css'), 'utf8'))
+    .replace('@@scene', () => sceneTag)
+  fs.writeFileSync(path.join(website, 'portrait.html'), portrait)
+  console.log('已生成骑行页、角色定妆页、gallery 和离线版湖光来信.html')
 }
 
 build()
