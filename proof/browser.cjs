@@ -12,7 +12,7 @@ const output = path.join(root,'.impeccable','review')
 fs.mkdirSync(output,{recursive:true})
 const prefix = '/exhibits/lake/gallery/'
 const offline = pathToFileURL(path.join(root,'湖光来信.html')).href
-const types = {'.bin':'application/octet-stream','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'}
+const types = {'.bin':'application/octet-stream','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.m4a':'audio/mp4'}
 const allowed = new Set(fs.readdirSync(web))
 const server = createServer((req,res)=>{
   const url = req.url.split('?')[0]

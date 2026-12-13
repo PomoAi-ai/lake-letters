@@ -8,13 +8,48 @@ export function routeTime(stop) {
 
 // One time source for interaction, embedding and stills.
 // Hidden tabs and offscreen iframes resume without a jump.
-export function playback(canvas,playButton,render,shot,autoplay) {
+export function playback(canvas,playButton,render,shot,autoplay,notify) {
   let time=0, next=0, last, active=false, visible=true, stopped=false
   const trace=playButton.querySelector('.lap')
   const bar=document.getElementById('progress')
   const stamp=document.getElementById('position')
   const scrub=bar.parentElement
   const bank=document.getElementById('bank')
+  const sound=document.querySelector('[data-action="sound"]')
+  const music=document.getElementById('music')
+  let audible=false
+  function setSound(on) {
+    audible=on
+    sound.title=on?'关闭配乐和鲸鲸声':'开启配乐和鲸鲸声'
+    sound.setAttribute('aria-label',sound.title)
+    sound.setAttribute('aria-pressed',String(on))
+    syncSound()
+  }
+  function soundError() {
+    if(!audible) return
+    setSound(false)
+    notify('配乐未能播放，点扬声器可重试。')
+  }
+  // Do not attach a media URL until the listener chooses to hear the ride.
+  function syncSound() {
+    if(!audible || !active || !visible || document.hidden) {
+      music.pause()
+      return
+    }
+    if(!music.hasAttribute('src') || music.error) music.src=music.dataset.track
+    music.currentTime=time%lapSeconds
+    if(music.paused) music.play().catch(error=>{
+      if(error.name!=='AbortError') soundError()
+    })
+  }
+  sound.onclick=()=>{
+    setSound(!audible)
+    if(!active) notify(audible?'配乐和鲸鲸声已开启。':'声音已关闭。')
+  }
+  music.onerror=soundError
+  music.onloadedmetadata=()=>{
+    if(audible) music.currentTime=time%lapSeconds
+  }
   function minute(t){
     return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
   }
@@ -50,7 +85,13 @@ export function playback(canvas,playButton,render,shot,autoplay) {
   }
   function tick(stamp) {
     next=0
-    if(active && last!==undefined) time+=Math.min(.15,Math.max(0,stamp-last)/1000)
+    if(active && last!==undefined) {
+      if(audible && !music.paused && music.readyState>=HTMLMediaElement.HAVE_METADATA) {
+        // Follow the looping clock through seeks and buffering so a call stays in sync.
+        const t=music.currentTime
+        time=t+Math.round((time-t)/lapSeconds)*lapSeconds
+      } else time+=Math.min(.15,Math.max(0,stamp-last)/1000)
+    }
     last=stamp
     paint()
     if(active) draw()
@@ -68,6 +109,7 @@ export function playback(canvas,playButton,render,shot,autoplay) {
     playButton.setAttribute('aria-label',title)
     playButton.classList.toggle('paused',!active)
     last=undefined
+    syncSound()
     draw()
   }
   function seek(seconds,framing){
@@ -77,9 +119,13 @@ export function playback(canvas,playButton,render,shot,autoplay) {
     cancel()
     time=seconds
     paint(true)
-    if(active) draw()
+    if(active) {
+      syncSound()
+      draw()
+    }
   }
   function visibility(){
+    syncSound()
     if(visible && !document.hidden) draw()
     else cancel()
   }
@@ -92,6 +138,7 @@ export function playback(canvas,playButton,render,shot,autoplay) {
   canvas.addEventListener('webglcontextlost',()=>{
     stopped=true
     active=false
+    syncSound()
     cancel()
   })
   document.addEventListener('visibilitychange',visibility)

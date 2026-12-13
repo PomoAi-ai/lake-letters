@@ -19,11 +19,31 @@ const vertex=/* glsl */ `
       p=vec3(1357.+q.x,q.y,455.-q.z);
     #endif
     vec3 world=(modelMatrix*vec4(position,1.)).xyz;
-    // In a drawn profile the iris turns into a slim oval. The eyelids and
-    // silhouette remain at their sculpted positions in all viewing angles.
+    // The iris narrows in profile. All parts of the face share the same
+    // local frame so a blink or smile follows the cheek through a turn.
     vec3 lateral=normalize(mat3(modelMatrix)*vec3(head[0].y,head[1].y,head[2].y));
     vec3 eye=isOrthographic?vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):normalize(cameraPosition-world);
     profile=smoothstep(.63,.994,abs(dot(lateral,eye)));
+    #ifndef TIDE
+      // Blend the three-quarter sculpt on the head's forward axis. Keep the
+      // frontal and profile shapes, jaw motion and gaze independent of the lens.
+      vec3 forward=normalize(mat3(modelMatrix)*vec3(head[0].x,head[1].x,head[2].x));
+      vec3 axis=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
+      float angle=abs(dot(lateral,axis));
+      float facing=dot(forward,axis);
+      float weight=smoothstep(.085,.52,angle)*smoothstep(.355,.718,facing);
+      float u=abs(p.y), v=p.z;
+      float socket=(u-70.)*.482*smoothstep(21.,62.,u)*(1.-smoothstep(152.,205.,u));
+      socket*=smoothstep(326.,422.,v)*(1.-smoothstep(486.,555.,v));
+      float bridge=-31.*smoothstep(.485,.745,facing)*(1.-smoothstep(6.,118.,u))*smoothstep(462.,532.,v)*(1.-smoothstep(564.,643.,v));
+      float smile=35.*smoothstep(6.,81.,u)*(1.-smoothstep(83.,161.,u));
+      smile*=smoothstep(553.,593.,v)*(1.-smoothstep(610.,667.,v));
+      float chin=-12.*smoothstep(609.,732.,v)*(1.-smoothstep(20.,132.,u));
+      float cheek=smoothstep(85.,160.,u)*smoothstep(468.,544.,v)
+                 *(-9.8+15.2*smoothstep(545.,607.,v))*(1.-smoothstep(622.,680.,v));
+      float offset=weight*smoothstep(1380.,1465.,p.x)*(socket+bridge+smile+chin+cheek);
+      world+=forward*(offset*.000526*.774);
+    #endif
     pigment=color.rgb;
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
   }
@@ -73,7 +93,8 @@ export function illuminatedEyes(inverseHead,gaze,tide,air) {
         paper=mix(paper,vec3(.563,.375,.391),1.-smoothstep(.128,.233,row-.062*w));
         paper*=1.-.147*pow(1.-row,1.74);
         paper=mix(paper,vec3(1.,.767,.649),.38*smoothstep(.72,.989,row));
-        vec2 q=vec2((p.y-100.65*s+6.44)/30.67,(p.z-465.7)/34.17)-gaze;
+        float center=mix(106.7*s-.44,100.65*s-6.44,profile);
+        vec2 q=vec2((p.y-center)/31.16,(p.z-465.7)/34.17)-gaze;
         q.x=(q.x-(.209-.146*s)*profile)*(1.+.188*profile);
         float d=length(q);
         float t=atan(q.y,q.x);

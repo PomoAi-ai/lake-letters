@@ -1,8 +1,6 @@
 // Capture the live head viewer at one fixed expression, without rescaling the
 // silhouette or reprojecting the PNG. Alpha is retained outside the clay mesh.
 import {Scene, TextureLoader, Vector3, WebGLRenderer} from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'meshoptimizer/decoder'
 import {readScene,skyUrl} from '../web/assets.js'
 import {cycle} from '../web/motion.js'
 import {lightExhibit} from '../web/look.js'
@@ -30,15 +28,15 @@ function coordinates(rider,actor,stats){
 async function start(){
   const renderer=new WebGLRenderer({alpha:true,antialias:true})
   renderer.setClearColor(0,0)
-  const [file,sky]=await Promise.all([
-    readScene().then(b=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b,'')),
+  const [model,sky]=await Promise.all([
+    readScene(),
     new TextureLoader().loadAsync(skyUrl)
   ])
   const scene=new Scene()
-  scene.add(file.scene)
-  const stage=lightExhibit(renderer,scene,file.scene,sky)
-  const ride=cycle(file.scene,{highQuality:true})
-  const study=headStudy(renderer,scene,ride,stage,file.scene.userData,true)
+  scene.add(model)
+  const stage=lightExhibit(renderer,scene,model,sky)
+  const ride=cycle(model,{highQuality:true})
+  const study=headStudy(renderer,scene,ride,stage,model.userData,true)
   window.captureAxis=({actor,mode,angle,size})=>{
     if(renderer.domElement.width!==size)renderer.setSize(size,size,false)
     const pose=poses[actor+'-axes']

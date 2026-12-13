@@ -1,7 +1,5 @@
 import { Vector3, PerspectiveCamera, Scene, TextureLoader, WebGLRenderer } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import { readScene, skyUrl } from './assets.js'
 import { lightExhibit, galleryLens } from './look.js'
 import { cycle } from './motion.js'
@@ -54,6 +52,15 @@ const pressed = (button, state, label) => {
   button.setAttribute('aria-pressed', String(state))
   button.title = label
   button.setAttribute('aria-label',label)
+}
+
+let noticeTimer
+function notify(message) {
+  if(status.dataset.state==='error') return
+  clearTimeout(noticeTimer)
+  status.textContent=message
+  status.hidden=false
+  noticeTimer=setTimeout(()=>{ if(!status.dataset.state) status.hidden=true },3000)
 }
 
 function toggleInterface(){
@@ -118,9 +125,7 @@ function bindTools(camera,controls,choose,reset){
       else await document.documentElement.requestFullscreen()
     } catch(error) {
       if(!(error instanceof TypeError)) throw error
-      status.textContent='当前页面未获全屏权限。'
-      status.hidden=false
-      setTimeout(()=>{ if(!status.dataset.state) status.hidden=true },3000)
+      notify('当前页面未获全屏权限。')
     }
   }
   document.addEventListener('fullscreenchange',()=>{
@@ -150,8 +155,8 @@ async function start() {
     throw new Error('显卡无法编译场景的光影效果。')
   }
 
-  const [file, sky] = await Promise.all([
-    readScene().then(bytes => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'')),
+  const [model, sky] = await Promise.all([
+    readScene(),
     new TextureLoader().loadAsync(skyUrl).catch(()=>{
       throw new Error('无法读取雪山背景。请检查 alps.webp 是否完整后重试。')
     }),
@@ -166,10 +171,10 @@ async function start() {
   controls.rotateSpeed = .55
   controls.zoomSpeed = 1.25
   controls.panSpeed = .65
-  scene.add(file.scene)
-  const stage = lightExhibit(renderer,scene,file.scene,sky)
-  const ride=cycle(file.scene,{highQuality})
-  const compose=galleryLens(renderer,scene,lensCamera,controls,highQuality,file.scene.userData.road)
+  scene.add(model)
+  const stage = lightExhibit(renderer,scene,model,sky)
+  const ride=cycle(model,{highQuality})
+  const compose=galleryLens(renderer,scene,lensCamera,controls,highQuality,model.userData.road)
   let heads
   let axis=query.get('axis') ?? 'front'
   if(query.has('layer'))layer.value=query.get('layer')
@@ -215,7 +220,7 @@ async function start() {
     const distance = Math.hypot(...framing.eye.map((n,i) => n-framing.aim[i]))
     const portrait = !!pose.value
     const inset = (h>460?103:76)+(w<410?40:0)+(portrait?(h>460?64:38):0)
-      +(!axes.hidden && w<=900?48:0)
+      +(!axes.hidden && w<=960?48:0)
     const margin = query.get('ui')==='0'?0:Math.min(h*.36,inset)
     const span = Math.max(framing.height/(1-margin/h),framing.width/aspect)
     camera.fov = 360/Math.PI * Math.atan(span/(2*distance))
@@ -235,11 +240,11 @@ async function start() {
     const w = Math.max(canvas.clientWidth,1), h = Math.max(canvas.clientHeight,1)
     narrow = w/h < 1
     if(!axes.hidden) {
-      heads ??= headStudy(renderer,scene,ride,stage,file.scene.userData,highQuality)
+      heads ??= headStudy(renderer,scene,ride,stage,model.userData,highQuality)
       framing=heads.select(portrait,layer.value,axis)
       for(const button of directions)button.setAttribute('aria-pressed',String(button.dataset.axis===axis))
     }else{
-      framing = closeup || (portrait?studioLens(ride,file.scene.userData,portrait):(narrow?portraitViews[view]:views[view]))
+      framing = closeup || (portrait?studioLens(ride,model.userData,portrait):(narrow?portraitViews[view]:views[view]))
     }
     controls.minPolarAngle = .02
     controls.maxPolarAngle = Math.PI*(view==='lake' ? .475 : view==='water' ? .448 : .496)
@@ -299,8 +304,8 @@ async function start() {
   if(initialPose) choose('figure')
   else if(detail) choose(closeups[detail].view,'',closeups[detail])
   else choose(preset||'ride')
-  const shot=framing=>selectShot(framing,choose,ride,file.scene.userData)
-  draw=playback(canvas,action('play'),render,shot,query.get('autoplay')!=='0' && !initialPose)
+  const shot=framing=>selectShot(framing,choose,ride,model.userData)
+  draw=playback(canvas,action('play'),render,shot,query.get('autoplay')!=='0' && !initialPose,notify)
   pose.onchange=()=>pose.value?setPose(pose.value):choose('figure')
   for(const button of directions)button.onclick=()=>{
     axis=button.dataset.axis

@@ -6,12 +6,16 @@
   <meta name="theme-color" content="#133b3d">
   <title>湖光来信 · 晴岚　/　Claude 娘与大肥鱼 DS 娘的四季骑行</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="preload" as="fetch" crossorigin href="shore-1.bin">
+  <link rel="preload" as="fetch" crossorigin href="shore-2.bin">
+  <link rel="preload" as="fetch" crossorigin href="shore-3.bin">
+  <link rel="preload" as="fetch" crossorigin href="shore-4.bin">
 </head>
 <body>
   <main>
     <canvas id="scene" tabindex="0" aria-label="Claude 娘与大肥鱼 DS 娘的四季环湖三维骑行动画" aria-describedby="gestures"></canvas>
-    <p id="gestures" class="sr-only">从夏日出发，沿湖骑过秋冬，穿过春花再回到夏天。按空格暂停或继续，拖动旋转画面，滚轮或双指缩放。用四季路段跳至夏日、晨雾、金秋、秋雨、冬雪或春花。下方可切换镜头或拖动环湖进度。独立人车里可选定妆角度，自由旋转查看头部。全景中点橙色标记跟随骑手。</p>
+    <p id="gestures" class="sr-only">从夏日出发，沿湖骑过秋冬，穿过春花再回到夏天。按空格暂停或继续，拖动旋转画面，滚轮或双指缩放。用四季路段跳至夏日、晨雾、金秋、秋雨、冬雪或春花。右上角可开启配乐和鲸鲸声。下方可切换镜头或拖动环湖进度。独立人车里可选定妆角度，自由旋转查看头部。全景中点橙色标记跟随骑手。</p>
     <picture>
       <source media="(max-aspect-ratio: 1/1)" srcset="portrait.webp">
       <img id="poster" src="poster.webp" alt="Claude 娘骑着湖绿色单车，后座的大肥鱼 DS 娘正举起鲸鱼饭碗和筷子" fetchpriority="high">
@@ -33,7 +37,8 @@
       </svg>
     </a></h1>
 
-    <div class="tools" role="group" aria-label="画面工具">
+    <audio id="music" data-track="lake.m4a" preload="none" loop></audio>
+    <div class="tools" role="group" aria-label="画面与声音">
       <button data-action="out" aria-label="缩小" title="缩小">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
       </button>
@@ -42,6 +47,13 @@
       </button>
       <button data-action="reset" aria-label="重置视角" title="重置视角">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 2 7.5"/></svg>
+      </button>
+      <button data-action="sound" aria-label="开启配乐和鲸鲸声" title="开启配乐和鲸鲸声" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4.5v15L7 15H3Z"/>
+          <path class="enter" d="m16 10 5 5m0-5-5 5"/>
+          <path class="leave" d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/>
+        </svg>
       </button>
       <button data-action="fullscreen" aria-label="全屏" aria-pressed="false" title="全屏">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -166,7 +178,7 @@
     <output id="status" role="status" aria-live="polite">正在载入三维场景…</output>
     <noscript>请启用 JavaScript 查看三维场景。</noscript>
   </main>
-  <script id="scene-data" type="application/octet-stream" data-sky="alps.webp" data-src="lake-1.bin lake-2.bin lake-3.bin lake-4.bin"></script>
-  <script src="viewer.js"></script>
+  <script id="scene-data" type="application/octet-stream" data-sky="alps.webp" data-src="shore-1.bin shore-2.bin shore-3.bin shore-4.bin" data-bytes="237295112" data-packed="31134934 19849543 25971019 27349243"></script>
+  <script src="viewer.js?v=2"></script>
 </body>
 </html>

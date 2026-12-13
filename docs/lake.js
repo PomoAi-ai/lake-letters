@@ -14,7 +14,10 @@ if (cover) {
     button.addEventListener('click', () => {
       const {season, place, time, alt} = button.dataset
       for (const b of seasons) b.setAttribute('aria-pressed', String(b === button))
-      cover.src = 'images/cover-' + season + '.jpg'
+      const stem = 'images/cover-' + season
+      byId('season-source').srcset = [640, 896, 1280, 1800].map(width =>
+        stem + '-' + width + '.avif ' + width + 'w').join(', ')
+      cover.src = stem + '.webp'
       cover.alt = alt
       const label = button.querySelector('span').textContent + ' · ' + place
       byId('caption').textContent = label
@@ -44,6 +47,107 @@ viewer.addEventListener('click', event => {
 })
 viewer.addEventListener('close', () => large.removeAttribute('src'))
 
+
+// Keep the film off the network until a visitor opens it.
+const cinema = byId('cinema')
+if (cinema) {
+  const watch = byId('watch')
+  const film = cinema.querySelector('video')
+  const tip = cinema.querySelector('[role="status"]')
+  const message = tip.textContent
+  const captions = film.querySelector('track')
+  // On a narrow screen the native controls can push captions over the eyes.
+  const narrow = matchMedia('(max-width:520px)')
+  function placeCaptions() {
+    const cues = captions.track.cues
+    if (!cues) return
+    for (const cue of cues) {
+      cue.snapToLines = !narrow.matches
+      cue.line = narrow.matches ? 6 : 'auto'
+    }
+  }
+  captions.addEventListener('load', placeCaptions)
+  film.textTracks.addEventListener('change', placeCaptions)
+  narrow.addEventListener('change', placeCaptions)
+
+  const whale = byId('whale')
+  const call = new Audio()
+  let take = 0
+  whale.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    call.src = 'film/whale-' + (take + 1) + '.mp3'
+    call.play().then(() => {
+      take = (take + 1) % 3
+    }).catch(error => {
+      if (error.name !== 'AbortError') whale.title = '未能播放，请点击重试'
+    })
+  })
+  call.onplaying = () => {
+    whale.classList.add('speaking')
+    whale.title = '再听一次，换一种语气'
+  }
+  call.onpause = call.onerror = () => whale.classList.remove('speaking')
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) call.pause()
+  })
+  // Ask about 60 fps before selecting a stream. No media URLs are attached
+  // until the visitor opens the film.
+  const compact = watch.dataset.compact
+  const video = {
+    contentType: 'video/mp4; codecs="av01.0.09M.10"',
+    width: 1920, height: 1080, bitrate: 8000000, framerate: 60
+  }
+  const audio = { contentType: 'audio/mp4; codecs="mp4a.40.2"', channels: '2', bitrate: 192000, samplerate: 48000 }
+  const preferred = navigator.mediaCapabilities && film.canPlayType(video.contentType)
+    ? navigator.mediaCapabilities.decodingInfo({ type: 'file', video, audio })
+      .then(info => info.supported && info.smooth ? compact : watch.href, () => watch.href)
+    : Promise.resolve(watch.href)
+
+  function playFilm(url) {
+    if (!cinema.open) return
+    film.src = url
+    film.play().catch(error => {
+      if (error.name === 'NotAllowedError') tip.textContent = '点播放，听她喊鲸鲸。'
+      else if (error.name !== 'AbortError' && !film.error) tip.textContent = '影片未能播放，请重新打开。'
+    })
+  }
+  film.onerror = () => {
+    if (!cinema.open) return
+    if (film.getAttribute('src') === compact) playFilm(watch.href)
+    else tip.textContent = '影片未能载入，请重新打开。'
+  }
+  film.onplaying = () => { tip.textContent = message }
+  function project() {
+    call.pause()
+    tip.textContent = message
+    film.poster = 'film/poster.webp'
+    if (location.protocol !== 'file:') captions.src = captions.dataset.src
+    cinema.showModal()
+    preferred.then(playFilm)
+  }
+  watch.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    project()
+  })
+  cinema.addEventListener('click', event => {
+    if (event.target === cinema) cinema.close()
+  })
+  cinema.addEventListener('close', () => {
+    film.pause()
+    film.removeAttribute('src')
+    film.load()
+    if (location.hash === '#film') history.replaceState(null, '', location.href.split('#')[0])
+  })
+  function followFilmLink() {
+    if (location.hash === '#film') {
+      if (!cinema.open) project()
+    } else if (cinema.open) cinema.close()
+  }
+  addEventListener('hashchange', followFilmLink)
+  followFilmLink()
+}
 
 // Index the author's messages only. Captions and editorial notes stay separate.
 const field = byId('find')

@@ -12,8 +12,8 @@
   <meta property="og:description" content="跟随 Claude 大小姐和大肥鱼 DS 娘骑过四季。自由转动镜头，看蓝发、雾湾、秋雨和林间初雪。">
   <meta property="og:image" content="https://pomoai-ai.github.io/lake-letters/images/lake-letters.jpg">
   <link rel="icon" href="images/sun.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="lake.css">
-  <script src="lake.js" defer></script>
+  <link rel="stylesheet" href="lake.css?v=2">
+  <script src="lake.js?v=2" defer></script>
 </head>
 <body id="top" class="cover">
 <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -44,14 +44,17 @@
       <p class="intro">Claude 大小姐踩着踏板，橘色长发迎风扬起。坐在后座的大肥鱼 DS 娘，一路举着她的鲸鱼饭碗。</p>
       <div class="start">
         <a class="action" id="depart" data-ride href="ride/index.html?region=summer"><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 开始 3D 骑行</a>
-        <a class="read" href="letters.html">读手记 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
+        <a class="read" id="watch" href="film/lake-letters.mp4" data-compact="film/lake-letters.av1.mp4" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke-width="1"/></svg>看宣传片</a>
       </div>
-      <p class="hint">一圈 6 分钟 · 首次载入约 139 MiB</p>
+      <p class="hint">一圈 6 分钟 · 3D 首次载入约 102 MiB</p>
     </div>
     <div class="post">
       <figure class="print">
-        <a class="expand" id="season-photo" href="images/cover-summer.jpg" data-picture="盛夏 · 花岸">
-          <img width="1800" height="1125" id="cover" src="images/cover-summer.jpg" fetchpriority="high" alt="艳阳下的单车、远山、湖畔小镇与白帆">
+        <a class="expand" id="season-photo" href="images/cover-summer.webp" data-picture="盛夏 · 花岸">
+          <picture>
+            <source id="season-source" type="image/avif" sizes="(max-width: 920px) 83vw, (max-width: 1540px) 54vw, 835px" srcset="images/cover-summer-640.avif 640w, images/cover-summer-896.avif 896w, images/cover-summer-1280.avif 1280w, images/cover-summer-1800.avif 1800w">
+            <img decoding="async" width="1800" height="1125" id="cover" src="images/cover-summer.webp" fetchpriority="high" alt="艳阳下的单车、远山、湖畔小镇与白帆">
+          </picture>
           <svg class="icon " aria-hidden="true"><use href="#photo"/></svg>
         </a>
         <figcaption><span id="caption" aria-live="polite">盛夏 · 花岸</span><span class="inkline"></span><span><b id="moment">00:00</b> / 06:00</span></figcaption>
@@ -63,16 +66,16 @@
   <div class="seasons" aria-label="选择骑行的起点" role="group">
     <p><svg class="icon " aria-hidden="true"><use href="#wheel"/></svg>选择出发的季节</p>
     <button type="button" data-season="summer" data-place="花岸" data-time="00:00" data-alt="艳阳下的单车、远山、湖畔小镇与白帆" aria-pressed="true">
-      <img width="72" height="45" src="images/cover-summer.jpg" alt=""><span>盛夏</span><small>00:00</small>
+      <img width="72" height="45" decoding="async" src="images/thumb-summer.webp" alt=""><span>盛夏</span><small>00:00</small>
     </button>
     <button type="button" data-season="autumn" data-place="枫林" data-time="01:48" data-alt="两人骑车穿过被秋阳照亮的枫林" aria-pressed="false">
-      <img width="72" height="45" src="images/autumn.jpg" alt=""><span>金秋</span><small>01:48</small>
+      <img width="72" height="45" decoding="async" src="images/thumb-autumn.webp" alt=""><span>金秋</span><small>01:48</small>
     </button>
     <button type="button" data-season="winter" data-place="西林" data-time="03:40" data-alt="林间下起初雪，树枝和车道渐渐变白" aria-pressed="false">
-      <img width="72" height="45" src="images/winter.jpg" alt=""><span>冬雪</span><small>03:40</small>
+      <img width="72" height="45" decoding="async" src="images/thumb-winter.webp" alt=""><span>冬雪</span><small>03:40</small>
     </button>
     <button type="button" data-season="spring" data-place="南岸" data-time="04:39" data-alt="粉色花瓣飘过湖绿色车架和波光粼粼的湖水" aria-pressed="false">
-      <img width="72" height="45" src="images/spring.jpg" alt=""><span>春樱</span><small>04:39</small>
+      <img width="72" height="45" decoding="async" src="images/thumb-spring.webp" alt=""><span>春樱</span><small>04:39</small>
     </button>
   </div>
   <noscript><p>首页和手记可直接阅读。请启用 JavaScript 切换季节或使用 3D 镜头。</p></noscript>
@@ -83,8 +86,11 @@
     </div>
     <div class="portraits">
       <article>
-        <a href="ride/index.html?view=front&amp;t=6.2" data-ride aria-label="在车头看 Claude 大小姐转向湖面">
-          <img width="1100" height="830" loading="lazy" src="images/grace.jpg" alt="橘色卷发间别着向日葵的 Claude 大小姐">
+        <a href="ride/index.html?shot=grace&amp;t=6.21" data-ride aria-label="在车头看 Claude 大小姐转向湖面">
+          <picture>
+            <source type="image/avif" sizes="(max-width: 680px) 89vw, (max-width: 1540px) 43vw, 660px" srcset="images/grace-672.avif 672w, images/grace-1100.avif 1100w">
+            <img decoding="async" width="1100" height="830" loading="lazy" src="images/grace.webp" alt="橘色卷发间别着向日葵的 Claude 大小姐">
+          </picture>
           <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 车头视角</span>
         </a>
         <h3>Claude 大小姐</h3>
@@ -92,11 +98,14 @@
       </article>
       <article>
         <a href="ride/index.html?view=passenger&amp;t=0" data-ride aria-label="在后座看大肥鱼举碗">
-          <img width="1100" height="830" loading="lazy" src="images/bowl.jpg" alt="蓝发的 DS 娘在后座举着米饭和筷子">
+          <picture>
+            <source type="image/avif" sizes="(max-width: 680px) 89vw, (max-width: 1540px) 43vw, 660px" srcset="images/bowl-672.avif 672w, images/bowl-1100.avif 1100w">
+            <img decoding="async" width="1100" height="830" loading="lazy" src="images/bowl.webp" alt="蓝发的 DS 娘在后座举着米饭和筷子">
+          </picture>
           <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 后座视角</span>
         </a>
         <h3>大肥鱼 DS 娘</h3>
-        <p>一手端碗，一手挥筷子。车轮在脚下转，她的蓝色鲸尾跟着轻轻摆动。</p>
+        <p>一手端碗，一手挥筷子。每次发现好玩的事，她都会举起饭碗，冲着湖面喊一声<a id="whale" href="film/whale-1.mp3" title="听听大肥鱼的三种语气" aria-label="听大肥鱼喊哦鲸鲸，每次点击换一种语气">“哦鲸鲸！”<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3Z"/><path d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></svg></a></p>
       </article>
     </div>
   </section>
@@ -108,7 +117,10 @@
       <a class="read" href="letters.html#round-16">读十八轮创作手记 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
     </div>
     <a href="ride/index.html?shot=mistBay&amp;t=50" data-ride>
-      <img width="1540" height="915" loading="lazy" src="images/mist.jpg" alt="从斜后方跟着两人骑进东湾的晨雾">
+      <picture>
+        <source type="image/avif" sizes="(max-width: 920px) 89vw, (max-width: 1540px) 50vw, 762px" srcset="images/mist-736.avif 736w, images/mist-1024.avif 1024w, images/mist-1540.avif 1540w">
+        <img decoding="async" width="1540" height="915" loading="lazy" src="images/mist.webp" alt="从斜后方跟着两人骑进东湾的晨雾">
+      </picture>
       <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 从雾湾出发</span>
     </a>
   </section>
@@ -118,6 +130,16 @@
   <span>Lake Letters</span>
   <a class="to-top" href="#top">回到页首 <svg class="icon north" aria-hidden="true"><use href="#arr"/></svg></a>
 </footer>
+<dialog id="cinema" aria-labelledby="film-title">
+  <header>
+    <h2 id="film-title">湖光来信 <span>· 晴岚</span></h2>
+    <form method="dialog"><button aria-label="关闭宣传片" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
+  </header>
+  <video controls playsinline preload="none" width="1920" height="1080" aria-label="湖光来信四季骑行宣传片，时长一分零四秒">
+    <track kind="captions" srclang="zh" label="中文（含声音说明）" data-src="film/lake-letters.zh.vtt">
+  </video>
+  <p class="film-caption"><span role="status">戴上耳机，听她喊鲸鲸。</span><a class="read" data-ride href="ride/index.html">开始 3D 骑行 <svg class="icon" aria-hidden="true"><use href="#arr"/></svg></a></p>
+</dialog>
 <dialog id="lightbox" aria-labelledby="legend">
   <form method="dialog"><button class="shut" aria-label="关闭大图" autofocus><svg class="icon " aria-hidden="true"><use href="#close"/></svg></button></form>
   <img alt="" id="large">

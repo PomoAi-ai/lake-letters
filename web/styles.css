@@ -13,6 +13,7 @@ body:not(.ready) :is(h1, .tools, nav),
   --left: calc(var(--rim) + env(safe-area-inset-left));
   --right: calc(var(--rim) + env(safe-area-inset-right));
   --target: 44px;
+  --tools: 6;
   --controls: var(--target);
   --lift: 0 4px 16px rgb(18 37 31 / 17%);
   background: #b0dee4;
@@ -70,6 +71,8 @@ h1 .home { display: grid; align-items: center; height: 100%; color: inherit; poi
 h1 .home:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 h1 svg { display: block; width: clamp(110px, 10vw, 138px); }
 .tools { right: var(--right); }
+body:has([data-action="fullscreen"][hidden]) { --tools: 5; }
+.tools [data-action="sound"][aria-pressed="true"] { color: #a33515; }
 button {
   appearance: none;
   position: relative;
@@ -92,7 +95,10 @@ button:focus-visible {
   outline-offset: -4px;
 }
 button:disabled { cursor: default; opacity: .55; }
-.tools button { width: var(--target); }
+.tools button { width: var(--tool-size, var(--target)); }
+@media (max-width: 389px) {
+  :root { --tool-size: 36px; }
+}
 .tools svg {
   width: 21px;
   height: 21px;
@@ -303,7 +309,7 @@ noscript { z-index: 1; }
 @media (max-width: 325px) {
   nav { font-size: 12px; }
   nav [data-action="play"] { margin-right: 2px; }
-  .tools { --target: 32px; }
+  :root { --tool-size: 32px; }
 }
 
 
@@ -353,25 +359,25 @@ body:not(.ready) .selector, .ui-hidden .selector {display:none;}
 }
 #bank, #study {
   left:auto;
-  right:calc(var(--right) + 5 * var(--target) + 10px);
+  right:calc(var(--right) + var(--tools) * var(--target) + 10px);
   transform:none;
 }
 #bank select {width:128px;padding:0 28px 0 40px}
-@media (max-width:715px) {
+@media (max-width:768px) {
   body:has(#study:not([hidden])) h1 {display:none}
   #study {left:var(--left);right:auto}
-  #pose {max-width:calc(100vw - var(--left) - var(--right) - 5 * var(--target) - 8px);text-overflow:ellipsis}
+  #pose {max-width:calc(100vw - var(--left) - var(--right) - var(--tools) * var(--tool-size, var(--target)) - 8px);text-overflow:ellipsis}
   .selector select {font-size:13px;padding:0 24px 0 10px}
   .selector svg {right:6px;width:14px}
 }
-@media (max-width:372px) {
+@media (max-width:389px) {
   body:has(#study:not([hidden])) .tools [data-action="fullscreen"] {display:none}
-  #pose {max-width:calc(100vw - var(--left) - var(--right) - 4 * var(--target) - 8px)}
+  body:has(#study:not([hidden])) {--tools:5}
   .selector select {font-size:12px;padding:0 21px 0 6px}
 }
 
 
-@media (max-width:550px) {
+@media (max-width:600px) {
   body:has(#bank:not([hidden])) h1 {display:none}
   #bank {left:var(--left);right:auto}
   #bank select {width:116px;padding:0 23px 0 35px}
@@ -381,7 +387,7 @@ body:not(.ready) .selector, .ui-hidden .selector {display:none;}
   #bank .outline {display:none}
   #bank select {width:84px;padding:0 22px 0 9px}
 }
-@media (max-width:269px) {
+@media (max-width:299px) {
   .tools [data-action="fullscreen"] {display:none}
 }
 
@@ -397,7 +403,7 @@ body:not(.ready) .selector, .ui-hidden .selector {display:none;}
 #axes button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
 #axes button:not([aria-pressed=true]):hover {background:#ebe2cc}
 body:has(#axes:not([hidden])) h1 {display:none}
-@media(max-width:900px) {
+@media(max-width:960px) {
   #axes {left:50%;transform:translateX(-50%);top:calc(var(--top) + var(--target) + 8px)}
   #axes button {width:min(var(--target),calc((100vw - 100px) / 6))}
 }

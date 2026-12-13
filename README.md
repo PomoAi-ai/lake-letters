@@ -4,33 +4,38 @@
 <p align="center"><strong>沿湖骑一圈，刚好是四季。</strong></p>
 <p align="center">
   <a href="https://pomoai-ai.github.io/lake-letters/">首页</a> ·
+  <a href="https://pomoai-ai.github.io/lake-letters/#film">看宣传片</a> ·
   <a href="https://pomoai-ai.github.io/lake-letters/ride/"><strong>3D 骑行</strong></a> ·
   <a href="https://pomoai-ai.github.io/lake-letters/letters.html">创作手记</a> ·
   <a href="guides/制作手册.md">制作手册</a>
 </p>
 
-[![Claude 大小姐骑着湖绿色单车，后座的大肥鱼 DS 娘正举起饭碗和筷子。](docs/images/lake-letters.jpg)](docs/stills/ride.jpg)
+[![Claude 大小姐骑着湖绿色单车，后座的大肥鱼 DS 娘正举起饭碗和筷子。](docs/images/lake-letters.webp)](docs/stills/ride.webp)
 
 Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍上方掠过。沿着湖岸骑过一座石拱廊，秋雨渐停，出口那边已经是雪山。
 
-**这是一段可以自己掌镜的三维动画。** 一圈六分钟，随时可以暂停、绕到车头、靠近一根发丝，或从高处俯瞰整座湖。首页和手记可以直接阅读，进入 3D 才会载入约 139 MiB 的场景。点下面的季节名从那一站出发，点图查看 4K 实拍。
+**这段动画可以自己掌镜。** 一圈六分钟，随时可以暂停、绕到车头、靠近一根发丝，或从高处俯瞰整座湖。点右上角的扬声器，听四季的配乐和后座传来的“哦鲸鲸”。
+
+[先看 64 秒宣传片](https://pomoai-ai.github.io/lake-letters/#film)，或者[听大肥鱼喊一声](https://pomoai-ai.github.io/lake-letters/#whale)。点她那句“哦鲸鲸！”，每次都能听到不同的语气。
+
+首页只加载图文。点开影片才会下载视频，进入 3D 才会载入场景。四个模型分片共约 99.5 MiB，包含两位角色、单车、湖岸和全程动作。点下方的季节名可以跳到对应路段，点图片可看 4K 剧照。
 
 ## 从哪一站出发？
 
 | [00:54　夏 · 东湾晨雾](https://pomoai-ai.github.io/lake-letters/ride/?shot=mistBay&t=54) | [01:48　秋 · 枫林](https://pomoai-ai.github.io/lake-letters/ride/?shot=wide&t=108) |
 | :---: | :---: |
-| [![雾团从湖岸的树影间飘过](docs/images/summer.jpg)](docs/stills/summer.jpg) | [![深浅不一的枫叶映在湖面](docs/images/autumn.jpg)](docs/stills/autumn.jpg) |
+| [![雾团从湖岸的树影间飘过](docs/images/summer.webp)](docs/stills/summer.webp) | [![深浅不一的枫叶映在湖面](docs/images/autumn.webp)](docs/stills/autumn.webp) |
 | [**03:40　冬 · 西林初雪**](https://pomoai-ai.github.io/lake-letters/ride/?shot=wide&t=220) | [**04:39　春 · 樱花临水**](https://pomoai-ai.github.io/lake-letters/ride/?shot=wide&t=279) |
-| [![单车驶过积起薄雪的树林](docs/images/winter.jpg)](docs/stills/winter.jpg) | [![两人从湖边樱树下穿过](docs/images/spring.jpg)](docs/stills/spring.jpg) |
+| [![单车驶过积起薄雪的树林](docs/images/winter.webp)](docs/stills/winter.webp) | [![两人从湖边樱树下穿过](docs/images/spring.webp)](docs/stills/spring.webp) |
 
 ## 两位旅伴
 
 <p align="center">
-  <a href="docs/stills/claude.jpg"><img src="docs/images/claude.jpg" width="49%" alt="Claude 大小姐，向日葵与琥珀色眼睛"></a>
-  <a href="docs/stills/ds.jpg"><img src="docs/images/ds.jpg" width="49%" alt="大肥鱼 DS 娘，蓝色卷发和鲸鳍发饰"></a>
+  <a href="docs/stills/claude.webp"><img src="docs/images/claude.webp" width="49%" alt="Claude 大小姐，向日葵与琥珀色眼睛"></a>
+  <a href="docs/stills/ds.webp"><img src="docs/images/ds.webp" width="49%" alt="大肥鱼 DS 娘，蓝色卷发和鲸鳍发饰"></a>
 </p>
 
-- [**从车头看她转向湖面**](https://pomoai-ai.github.io/lake-letters/ride/?view=front&t=6.2)　骑手的视线跟着道路走。转动相机，她仍会在同一个弯道稍稍侧过脸。
+- [**从车头看她转向湖面**](https://pomoai-ai.github.io/lake-letters/ride/?shot=grace&t=6.21)　骑手的视线跟着道路走。转动相机，她仍会在同一个弯道稍稍侧过脸。
 - [**坐到大肥鱼旁边**](https://pomoai-ai.github.io/lake-letters/ride/?view=passenger)　看她举碗、挥筷子、眨眼，还有跟着单车起伏的鲸尾。
 - [**停在蓝发转弯的地方**](https://pomoai-ai.github.io/lake-letters/ride/?pose=ds-temple&quality=high)　镜头停在第 2.29 秒。拖动画面，能看到眼角两绺长短不同的鬓发。
 
@@ -49,9 +54,16 @@ Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍�
 | 改变角度 | 左键拖动 | 单指拖动 |
 | 靠近或拉远 | 滚轮或 `+` / `-` | 双指缩放 |
 | 暂停或继续 | 播放按钮，或画布聚焦后按空格 | 点播放按钮 |
+| 配乐与鲸鲸声 | 右上角扬声器 | 点扬声器 |
 | 回到初始角度 | `0` 或复位按钮 | 点复位按钮 |
 
 播放器需要支持 WebGL 2 的现代浏览器。高精度模型占用较多图形内存，[均衡画质](https://pomoai-ai.github.io/lake-letters/ride/?quality=balanced) 会降低绘制分辨率与附加发丝密度。
+
+## 听见湖岸
+
+宣传片的《致湖对岸的你》从鸟鸣和钢琴开始。听到车铃时，镜头贴近踏板，等大小姐再睁眼，冬雪已经换成了樱花。影片可在播放器里打开中文字幕，里面也写下了画面外的声音。
+
+[《鲸鲸的四季》](https://pomoai-ai.github.io/lake-letters/ride/lake.m4a) 是随车播放的六分钟原声。打开声音后，拖动进度条或跳到秋雨，车轮声、雨声和后座的呼喊也会一起换到那一站。
 
 ## 在本地继续制作
 
@@ -61,7 +73,7 @@ Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍�
 uv run --no-project python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-浏览器访问 `http://127.0.0.1:8080/`。如果要改三维镜头、着色器或生成可双击的离线网页，在仓库根目录运行下面两行。
+浏览器访问 `http://127.0.0.1:8080/`。修改三维镜头、着色器或生成可双击的离线网页时，使用 Node.js 24 在仓库根目录运行下面两行。
 
 ```sh
 npm install --prefix web

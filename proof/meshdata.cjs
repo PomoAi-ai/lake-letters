@@ -1,6 +1,7 @@
 // Inspect the actual quantized streams delivered to WebGL, allowing cycles of the first triangle corner.
 const fs=require('node:fs'),assert=require('node:assert/strict'),zlib=require('node:zlib')
 const decoder=require(require.resolve('meshoptimizer/decoder',{paths:[require('node:path').join(__dirname,'../web')]})).MeshoptDecoder
+const {deltaExtension,restore}=require('../web/strips.js')
 const unpack=b=>{
  const end=20+b.readUInt32LE(12)
  assert(b.readUInt32LE(8)===b.length)
@@ -32,13 +33,15 @@ async function run(){
    points+=doc.accessors[p.attributes.POSITION].count
  }
  for(const [i,v] of doc.bufferViews.entries()){
-   const ext=v.extensions.KHR_meshopt_compression
+   const delta=v.extensions[deltaExtension]
+   const ext=delta||v.extensions.KHR_meshopt_compression
    const {byteLength,byteOffset}=src.bufferViews[i]
    const original=data.subarray(byteOffset,byteOffset+byteLength)
    const {byteStride,count,mode}=ext
    assert.equal(byteLength,count*byteStride)
    const output=Buffer.alloc(byteLength)
    decoder.decodeGltfBuffer(output,count,byteStride,web.subarray(ext.byteOffset,ext.byteOffset+ext.byteLength),mode)
+   if(delta)restore(output,delta)
    if(mode==='ATTRIBUTES'){
      attributes++
      assert(original.equals(output),'stream '+i)

@@ -168,10 +168,13 @@ function faceControls(rigs,matrix,tide) {
   const skin=skull.children.find(mesh=>mesh.isMesh && mesh.material.name.startsWith('Silk skin'))
   const complexion={value:0}
   skinTone(skin,inverse,eyes.uniforms.shut,complexion,tide)
-  for(const tag of ['lid','lower','crease','bowLip','lipGlow','smile']) {
+  for(const tag of ['lid','lower','crease','bowLip','lipGlow','smile','brow']) {
     for(const mesh of part(tag).children) {
-      if(!mesh.material.name.startsWith('Micro hair')) skinTone(mesh,inverse,eyes.uniforms.shut,complexion,tide)
+      if(!tide || (tag!=='brow' && !mesh.material.name.startsWith('Micro hair'))) skinTone(mesh,inverse,eyes.uniforms.shut,complexion,tide)
     }
+  }
+  if(!tide)for(const mesh of head.children) {
+    if(mesh.isMesh && mesh.material.name.startsWith('Ink · cinnamon')) skinTone(mesh,inverse,eyes.uniforms.shut,complexion,false)
   }
   const brows=part('brow')
   function expression(seconds,eyelids,release,lift) {
@@ -265,7 +268,10 @@ export function animatePassenger(rigs,matrix,picnic){
     const shut=eyelid((t+1.958)%23)
     const cheer=1.-ease(t,.81,1.638)+ease(t,22.31,23)+joy
     gaze.set(.039-.094*attending+.166*watch+.038*sin(seconds*lapRate(3.07)),-.014-.143*watch+.026*cos(seconds*lapRate(2.875)))
-    const smile=MathUtils.clamp(.946-.951*cheer+.058*sin(seconds*lapRate(3.677)),0,1)
+    // At the crest of a wave the bowl stays up for the whole call. Close
+    // the lips between “哦” and the two shorter “鲸” syllables.
+    const consonants=.82*glance(t,.415,.112,.079,.102)+.57*glance(t,.755,.092,.029,.088)
+    const smile=MathUtils.clamp(.946-.951*cheer+consonants+.058*sin(seconds*lapRate(3.677)),0,1)
     expression(seconds,shut+(1.-shut)*(.006+.037*joy),smile,-.0031*cheer-.00063*shut)
     arms(level,seconds,cheer,phase)
     wind(seconds)
@@ -317,11 +323,11 @@ export function animatePortrait(rigs,matrix) {
     }
     gaze.set(.033+1.09*bend+.39*eyes+.485*(eyes-turn)+.012*sin(seconds*lapRate(2.11))+.008*sin(seconds*lapRate(.636)),
              .052+.012*sin(seconds*lapRate(3.58))+.011*cos(seconds*lapRate(1.2))-.231*eyes-.361*Math.min(eyes,0))
-    const easeLids=.016+.012*sin(seconds*lapRate(2.935))+.073*smileAt
+    const easeLids=.041+.016*sin(seconds*lapRate(2.935))+.066*smileAt
     const eyelids=shut+(1-shut)*easeLids
     const laugh=glance(t,2.998,.37,.55,.828)+glance(t,17.96,.585,1.34,.425)+glance(t,24.76,.54,.88,.665)
     const closed=glance(t,5.86,.83,3.62,1.25)+glance(t,13.58,.94,2.21,1.02)+glance(t,20.65,.913,2.24,.98)
-    const release=MathUtils.lerp(.814-.196*smileAt-.58*laugh-.026*sin(seconds*lapRate(2.35)),.994,closed)
+    const release=MathUtils.lerp(.83-.215*smileAt-.472*laugh-.026*sin(seconds*lapRate(2.35)),.994,closed)
     expression(seconds,eyelids,release,.0009*smileAt-.00056*shut+.00013*cos(seconds*lapRate(1.97)))
     // Pelvis stays on the saddle. The downstroke shifts the shoulders toward the supporting arm.
     delta.set(.0036*cos(2*phase-.31),.0049*sin(2*phase+.23)+.0038*sin(seconds*lapRate(1.83)),.0115*sin(phase-.55))

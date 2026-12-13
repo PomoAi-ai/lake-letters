@@ -3,6 +3,11 @@
 *.webp binary
 *.png binary
 *.jpg binary
+*.avif binary
+*.mp4 binary
+*.m4a binary
+*.mp3 binary
 
 # Keep bundled Three.js shader literals intact.
 docs/ride/viewer.js linguist-generated=true -whitespace
+docs/ride/shore.js linguist-generated=true -whitespace
