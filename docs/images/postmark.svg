@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 166" color="#a13c1d" role="img" aria-label="湖光来信的环湖单车邮戳">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke-width="2.4">
+    <path id="wave" d="M3 69c29 1 32-21 66-11s32 13 57 3"/>
+    <use href="#wave" y="11"/><use href="#wave" y="22"/><use href="#wave" y="33"/>
+  </g>
+  <g transform="translate(187 83)">
+    <circle r="75" stroke-width="3.1"/>
+    <circle r="70.5" stroke-width="1"/>
+    <circle r="49" stroke-width="1.6"/>
+    <path id="upper" d="M-54 0A54 54 0 0 1 54 0" stroke="none"/>
+    <path id="lower" d="M-63 0A63 63 0 0 0 63 0" stroke="none"/>
+    <g stroke="none" fill="currentColor" font-family="Georgia,serif" font-size="14" font-weight="bold" text-anchor="middle" letter-spacing="2">
+      <text><textPath href="#upper" startOffset="50%">LAKE LETTERS</textPath></text>
+      <text><textPath href="#lower" startOffset="50%">FOUR SEASONS</textPath></text>
+      <path id="star" d="M-60-6q.6 5.2 5.8 6-5 .8-5.8 6-.8-5-5.7-6 5-.9 5.7-6Z"/>
+      <use href="#star" x="120"/>
+    </g>
+    <g stroke-width="2.7">
+      <circle cx="-23" cy="10" r="14"/><circle cx="23" cy="10" r="14"/>
+      <path d="m-23 10 13-20 9 21-22-1m22 1Q9 4 14-12l9 22m-9-22-2-7h-7m-15 9-2-5m-6 0 11-.4m-26 7h18"/>
+      <path d="M-8-5Q2 6 14-11m0-5h14l-3 9-8 1m-21 3 3 14 6 6h4" stroke-width="1.8"/>
+      <circle cx="-1" cy="11" r="3"/><path d="M-25 30h51M-10 35h20M-5-31v6m-9-3 3 5m14-5-3 5" stroke-width="2"/>
+    </g>
+  </g>
+</g>
+</svg>

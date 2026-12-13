@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffaef">
+  <meta name="referrer" content="no-referrer">
+  <title>湖光来信 · 四季环湖骑行 · Lake Letters</title>
+  <meta name="description" content="跟随 Claude 大小姐和大肥鱼 DS 娘骑过四季。自由转动镜头，看蓝发、雾湾、秋雨和林间初雪。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="湖光来信 · 四季环湖骑行">
+  <meta property="og:description" content="跟随 Claude 大小姐和大肥鱼 DS 娘骑过四季。自由转动镜头，看蓝发、雾湾、秋雨和林间初雪。">
+  <meta property="og:image" content="https://pomoai-ai.github.io/lake-letters/images/lake-letters.jpg">
+  <link rel="icon" href="images/sun.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lake.css">
+  <script src="lake.js" defer></script>
+</head>
+<body id="top" class="cover">
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.7v14.6L19 12z" fill="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 6l9 7 9-7"/></symbol>
+  <symbol id="wheel" viewBox="0 0 32 24"><circle cx="7" cy="16" r="5.5"/><circle cx="25" cy="16" r="5.5"/><path d="M7 16l6-9 3 9H7m9 0 6-9m3 9-4-12h-3m-5 3-1-2M9 5h5m-1 2h9"/></symbol>
+</svg>
+<a class="skip" href="#content">跳至正文</a>
+<header class="mast wrap">
+  <a href="index.html" class="brand" aria-label="湖光来信首页"><img width="44" height="44" src="images/sun.svg" alt="">Lake Letters</a>
+  <nav aria-label="主导航">
+    <a href="index.html" aria-current="page">环湖</a>
+    <a href="#friends">同行</a>
+    <a href="letters.html">创作手记</a>
+    <a href="https://github.com/PomoAi-ai/lake-letters" class="repo">GitHub <svg class="icon " aria-hidden="true"><use href="#up"/></svg></a>
+  </nav>
+</header>
+<main class="wrap" id="content">
+  <section class="opening" aria-labelledby="title">
+    <div class="greeting">
+      <h1 id="title"><img src="images/title.svg" alt="湖光来信" width="402" height="96"><span>晴岚</span></h1>
+      <p class="tagline">沿湖骑一圈，刚好是四季。</p>
+      <p class="intro">Claude 大小姐踩着踏板，橘色长发迎风扬起。坐在后座的大肥鱼 DS 娘，一路举着她的鲸鱼饭碗。</p>
+      <div class="start">
+        <a class="action" id="depart" data-ride href="ride/index.html?region=summer"><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 开始 3D 骑行</a>
+        <a class="read" href="letters.html">读手记 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
+      </div>
+      <p class="hint">一圈 6 分钟 · 首次载入约 139 MiB</p>
+    </div>
+    <div class="post">
+      <figure class="print">
+        <a class="expand" id="season-photo" href="images/cover-summer.jpg" data-picture="盛夏 · 花岸">
+          <img width="1800" height="1125" id="cover" src="images/cover-summer.jpg" fetchpriority="high" alt="艳阳下的单车、远山、湖畔小镇与白帆">
+          <svg class="icon " aria-hidden="true"><use href="#photo"/></svg>
+        </a>
+        <figcaption><span id="caption" aria-live="polite">盛夏 · 花岸</span><span class="inkline"></span><span><b id="moment">00:00</b> / 06:00</span></figcaption>
+      </figure>
+      <img class="stamp" width="270" height="166" src="images/postmark.svg" alt="">
+    </div>
+  </section>
+
+  <div class="seasons" aria-label="选择骑行的起点" role="group">
+    <p><svg class="icon " aria-hidden="true"><use href="#wheel"/></svg>选择出发的季节</p>
+    <button type="button" data-season="summer" data-place="花岸" data-time="00:00" data-alt="艳阳下的单车、远山、湖畔小镇与白帆" aria-pressed="true">
+      <img width="72" height="45" src="images/cover-summer.jpg" alt=""><span>盛夏</span><small>00:00</small>
+    </button>
+    <button type="button" data-season="autumn" data-place="枫林" data-time="01:48" data-alt="两人骑车穿过被秋阳照亮的枫林" aria-pressed="false">
+      <img width="72" height="45" src="images/autumn.jpg" alt=""><span>金秋</span><small>01:48</small>
+    </button>
+    <button type="button" data-season="winter" data-place="西林" data-time="03:40" data-alt="林间下起初雪，树枝和车道渐渐变白" aria-pressed="false">
+      <img width="72" height="45" src="images/winter.jpg" alt=""><span>冬雪</span><small>03:40</small>
+    </button>
+    <button type="button" data-season="spring" data-place="南岸" data-time="04:39" data-alt="粉色花瓣飘过湖绿色车架和波光粼粼的湖水" aria-pressed="false">
+      <img width="72" height="45" src="images/spring.jpg" alt=""><span>春樱</span><small>04:39</small>
+    </button>
+  </div>
+  <noscript><p>首页和手记可直接阅读。请启用 JavaScript 切换季节或使用 3D 镜头。</p></noscript>
+  <section id="friends" aria-labelledby="tandem">
+    <div class="section-heading">
+      <h2 id="tandem">一辆车，两位旅伴</h2>
+      <a class="read" data-ride href="ride/index.html?shot=together&amp;t=24.62">看两人同行 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
+    </div>
+    <div class="portraits">
+      <article>
+        <a href="ride/index.html?view=front&amp;t=6.2" data-ride aria-label="在车头看 Claude 大小姐转向湖面">
+          <img width="1100" height="830" loading="lazy" src="images/grace.jpg" alt="橘色卷发间别着向日葵的 Claude 大小姐">
+          <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 车头视角</span>
+        </a>
+        <h3>Claude 大小姐</h3>
+        <p>她一直看着前面的路。等到白帆驶过，才微微侧过头，朝湖面看一眼。</p>
+      </article>
+      <article>
+        <a href="ride/index.html?view=passenger&amp;t=0" data-ride aria-label="在后座看大肥鱼举碗">
+          <img width="1100" height="830" loading="lazy" src="images/bowl.jpg" alt="蓝发的 DS 娘在后座举着米饭和筷子">
+          <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 后座视角</span>
+        </a>
+        <h3>大肥鱼 DS 娘</h3>
+        <p>一手端碗，一手挥筷子。车轮在脚下转，她的蓝色鲸尾跟着轻轻摆动。</p>
+      </article>
+    </div>
+  </section>
+  <section class="dispatch" aria-labelledby="letter">
+    <div>
+      <h2 id="letter">第十六轮，骑进雾里</h2>
+      <blockquote>“雾气团差了一些,你修改下,不是一大片雾,是一团一团的,带来那种神秘的穿越感觉”</blockquote>
+      <p>这句话之后，东湾的雾散成了 36 团。骑进雾里，还能从空隙里望见对岸的钟楼。</p>
+      <a class="read" href="letters.html#round-16">读十八轮创作手记 <svg class="icon " aria-hidden="true"><use href="#arr"/></svg></a>
+    </div>
+    <a href="ride/index.html?shot=mistBay&amp;t=50" data-ride>
+      <img width="1540" height="915" loading="lazy" src="images/mist.jpg" alt="从斜后方跟着两人骑进东湾的晨雾">
+      <span><svg class="icon " aria-hidden="true"><use href="#play"/></svg> 从雾湾出发</span>
+    </a>
+  </section>
+</main>
+<footer class="wrap bottom">
+  <a href="index.html"><img src="images/wordmark.svg" alt="湖光来信" width="116" height="22"></a>
+  <span>Lake Letters</span>
+  <a class="to-top" href="#top">回到页首 <svg class="icon north" aria-hidden="true"><use href="#arr"/></svg></a>
+</footer>
+<dialog id="lightbox" aria-labelledby="legend">
+  <form method="dialog"><button class="shut" aria-label="关闭大图" autofocus><svg class="icon " aria-hidden="true"><use href="#close"/></svg></button></form>
+  <img alt="" id="large">
+  <p><span id="legend"></span><a id="original" target="_blank" rel="noopener">查看原图 <svg class="icon " aria-hidden="true"><use href="#up"/></svg></a></p>
+</dialog>
+</body>
+</html>

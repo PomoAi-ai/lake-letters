@@ -1,0 +1,8 @@
+* text=auto
+*.bin binary
+*.webp binary
+*.png binary
+*.jpg binary
+
+# Keep bundled Three.js shader literals intact.
+docs/ride/viewer.js linguist-generated=true -whitespace

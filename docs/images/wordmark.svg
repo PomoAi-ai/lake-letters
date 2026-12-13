@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 48" fill="#113c3d" role="img" aria-label="湖光来信">
+
+<path fill="#bf481d" d="M10 24a12 12 0 0 1 24 0h-3a9 9 0 0 0-18 0zM20.5 3h3v6h-3zM7 9l2-2 4 5-2 2zm-6 11 1-3 6 2-1 3zm30-8 4-5 2 2-4 5zm5 7 6-2 1 3-6 2z"/>
+<path d="M1 28q5-4 11 0 5 3 10 0 5-4 11 0 5 3 10 0v3q-5 3-10 0-6-4-11 0-5 3-10 0-6-4-11 0zM8 35q5 3 10 0 4-3 9 0 5 3 10 0v3q-5 3-10 0-5-3-9 0-5 3-10 0z"/>
+<g transform="translate(54 0)">
+<path d="M4 4q11 2 7 7l-2 1zM1 16q11 2 7 7H6zM2 33l4 1 7-16h1L9 36q3 11-2 9l-1-8-4-3zM10 13h13l3-3 3 4H10z"/>
+<path d="M17 4l5 1-1 2v18h-4z"/>
+<path d="M12 23l4 2h7l2-2 3 2-1 2v13h-4v-2h-7v4h-4zm4 3v11h7V26zM30 4l4 2h8l2-2 4 3-2 2v31q0 5-6 6c0-2-2-4-6-5v-1l7 1 1-1V7h-8v11h7v1h-7v9h7v1h-7q-1 11-10 17l-1-1q7-7 7-22z" fill-rule="evenodd"/>
+<path transform="translate(51 0)" d="M21 3l6 1-2 2v16h13l3-4 5 5H31v16q0 2 2 2h7l3-10h1v8l2 3q0 3-12 3-8 0-8-5V23h-6q0 18-18 23l-1-1q14-6 14-22H3l-1-1h19zM7 8q13 5 9 11l-2 1Q12 14 7 9zm30-1 5 3-2 1-10 9-1-1z"/>
+<path transform="translate(101 0)" d="M21 3l6 1-2 2v4h10l4-4 5 5H25v13h13l3-4 5 5H26q7 9 21 13l-5 4Q30 36 25 27v18l-4 1V29Q12 39 1 42l-1-1q12-7 19-16H2l-1-1h20V11H6l-1-1h16zM10 13q11 4 7 9l-2 1zM34 12l5 3-2 1-8 7-1-1z"/>
+<path transform="translate(150 0)" d="M12 3l6 2-2 2-5 9 3 1-2 2v26l-4 1V20l-7 7-1-1Q8 15 12 3zM24 3q13 1 9 7l-3 1zM14 12h25l3-4 5 5H15zm4 6h17l3-3 5 4H19zm0 6h17l3-3 5 4H19zm0 5 5 2h14l2-2 5 3-2 2v11h-4v-3H22v3l-4 1zm4 3v9h16v-9z" fill-rule="evenodd"/>
+</g>
+
+</svg>

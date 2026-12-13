@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#133b3d">
+  <title>湖光来信 · 晴岚　/　Claude 娘与大肥鱼 DS 娘的四季骑行</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <canvas id="scene" tabindex="0" aria-label="Claude 娘与大肥鱼 DS 娘的四季环湖三维骑行动画" aria-describedby="gestures"></canvas>
+    <p id="gestures" class="sr-only">从夏日出发，沿湖骑过秋冬，穿过春花再回到夏天。按空格暂停或继续，拖动旋转画面，滚轮或双指缩放。用四季路段跳至夏日、晨雾、金秋、秋雨、冬雪或春花。下方可切换镜头或拖动环湖进度。独立人车里可选定妆角度，自由旋转查看头部。全景中点橙色标记跟随骑手。</p>
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="portrait.webp">
+      <img id="poster" src="poster.webp" alt="Claude 娘骑着湖绿色单车，后座的大肥鱼 DS 娘正举起鲸鱼饭碗和筷子" fetchpriority="high">
+    </picture>
+
+    <h1><a class="home" href="../" aria-label="返回湖光来信首页">
+      <span class="sr-only">湖光来信</span>
+      <svg viewBox="0 0 254 48" fill="currentColor" aria-hidden="true">
+        <path fill="#bf481d" d="M10 24a12 12 0 0 1 24 0h-3a9 9 0 0 0-18 0zM20.5 3h3v6h-3zM7 9l2-2 4 5-2 2zm-6 11 1-3 6 2-1 3zm30-8 4-5 2 2-4 5zm5 7 6-2 1 3-6 2z"/>
+        <path d="M1 28q5-4 11 0 5 3 10 0 5-4 11 0 5 3 10 0v3q-5 3-10 0-6-4-11 0-5 3-10 0-6-4-11 0zM8 35q5 3 10 0 4-3 9 0 5 3 10 0v3q-5 3-10 0-5-3-9 0-5 3-10 0z"/>
+        <g transform="translate(54 0)">
+          <path d="M4 4q11 2 7 7l-2 1zM1 16q11 2 7 7H6zM2 33l4 1 7-16h1L9 36q3 11-2 9l-1-8-4-3zM10 13h13l3-3 3 4H10z"/>
+          <path d="M17 4l5 1-1 2v18h-4z"/>
+          <path d="M12 23l4 2h7l2-2 3 2-1 2v13h-4v-2h-7v4h-4zm4 3v11h7V26zM30 4l4 2h8l2-2 4 3-2 2v31q0 5-6 6c0-2-2-4-6-5v-1l7 1 1-1V7h-8v11h7v1h-7v9h7v1h-7q-1 11-10 17l-1-1q7-7 7-22z" fill-rule="evenodd"/>
+          <path transform="translate(51 0)" d="M21 3l6 1-2 2v16h13l3-4 5 5H31v16q0 2 2 2h7l3-10h1v8l2 3q0 3-12 3-8 0-8-5V23h-6q0 18-18 23l-1-1q14-6 14-22H3l-1-1h19zM7 8q13 5 9 11l-2 1Q12 14 7 9zm30-1 5 3-2 1-10 9-1-1z"/>
+          <path transform="translate(101 0)" d="M21 3l6 1-2 2v4h10l4-4 5 5H25v13h13l3-4 5 5H26q7 9 21 13l-5 4Q30 36 25 27v18l-4 1V29Q12 39 1 42l-1-1q12-7 19-16H2l-1-1h20V11H6l-1-1h16zM10 13q11 4 7 9l-2 1zM34 12l5 3-2 1-8 7-1-1z"/>
+          <path transform="translate(150 0)" d="M12 3l6 2-2 2-5 9 3 1-2 2v26l-4 1V20l-7 7-1-1Q8 15 12 3zM24 3q13 1 9 7l-3 1zM14 12h25l3-4 5 5H15zm4 6h17l3-3 5 4H19zm0 6h17l3-3 5 4H19zm0 5 5 2h14l2-2 5 3-2 2v11h-4v-3H22v3l-4 1zm4 3v9h16v-9z" fill-rule="evenodd"/>
+        </g>
+      </svg>
+    </a></h1>
+
+    <div class="tools" role="group" aria-label="画面工具">
+      <button data-action="out" aria-label="缩小" title="缩小">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button data-action="in" aria-label="放大" title="放大">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+      </button>
+      <button data-action="reset" aria-label="重置视角" title="重置视角">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 2 7.5"/></svg>
+      </button>
+      <button data-action="fullscreen" aria-label="全屏" aria-pressed="false" title="全屏">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="enter" d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/>
+          <path class="leave" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+        </svg>
+      </button>
+      <button data-action="hide" aria-label="隐藏控件" aria-pressed="false" title="隐藏控件">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="enter"><path d="M2 12Q12-2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
+          <path class="leave" d="M3 4l18 16M9.5 6Q16 4 22 12l-3 3M5.5 8.5 2 12q6 8 13 5.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <label id="bank" class="selector" hidden>
+      <svg class="outline" viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">
+          <path d="M4 15a3.4 3.4 0 0 1 1-6.6 5.5 5.5 0 0 1 10.6 1.2 2.9 2.9 0 0 1 .4 5.8H5zM4 19h10m2 0h4"/>
+          <path stroke="#bd481d" d="M14.4 6.3a3 3 0 0 1 5.7 2M17 1.3V2.5m5.7.5-.9 1"/>
+        </g>
+      </svg>
+      <select id="region" aria-label="四季路段，跳至相应的湖岸">
+        <option value="" selected disabled>四季路段</option>
+        <option value="clear">夏日</option>
+        <option value="fog">晨雾</option>
+        <option value="autumn">金秋</option>
+        <option value="rain">秋雨</option>
+        <option value="snow">冬雪</option>
+        <option value="spring">春花</option>
+      </select>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </label>
+    <label id="study" class="selector" hidden>
+      <span class="sr-only">定妆角度</span>
+      <select id="pose" aria-label="定妆角度">
+        <option value="">人车全貌</option>
+        <optgroup label="头部六向 · 正交">
+          <option value="claude-axes">Claude 娘 · 六向</option>
+          <option value="ds-axes">大肥鱼 · 六向</option>
+        </optgroup>
+        <optgroup label="Claude 娘">
+          <option value="claude-front">Claude 娘 · 正面</option>
+          <option value="claude-side">Claude 娘 · 向右侧颜</option>
+          <option value="claude-left">Claude 娘 · 向左侧颜</option>
+          <option value="claude-right30">向右 30°</option>
+          <option value="claude-right60">向右 60°</option>
+          <option value="claude-left30">向左 30°</option>
+          <option value="claude-left60">向左 60°</option>
+          <option value="claude-top">Claude 娘 · 俯视 60°</option>
+          <option value="claude-rear">Claude 娘 · 背面</option>
+          <option value="claude-form">Claude 娘 · 素头斜前方</option>
+          <option value="claude-eye">琥珀眼与睫毛</option>
+          <option value="claude-hair">发丝与飘带</option>
+          <option value="claude-back">后侧卷发</option>
+          <option value="claude-tips">风中发梢</option>
+        </optgroup>
+        <optgroup label="骑行装">
+          <option value="shirt">白衫与泡袖</option>
+          <option value="pin">向日葵领结</option>
+          <option value="skirt">裙摆与蕾丝</option>
+          <option value="hem">金线雏菊刺绣</option>
+        </optgroup>
+        <optgroup label="大肥鱼 DS 娘">
+          <option value="ds-front">大肥鱼 · 正面</option>
+          <option value="ds-turn">大肥鱼 · 斜侧 45°</option>
+          <option value="ds-side">大肥鱼 · 侧面</option>
+          <option value="ds-top">大肥鱼 · 俯视 60°</option>
+          <option value="ds-rear">大肥鱼 · 背面</option>
+          <option value="ds-form">大肥鱼 · 素头斜前方</option>
+          <option value="ds-fringe">额发与眉睫</option>
+          <option value="ds-temple">眼角与鬓发</option>
+          <option value="ds-curls">蓝发卷梢</option>
+          <option value="ds-tail">小鲸尾</option>
+          <option value="ds-bowl">鲸纹饭碗</option>
+          <option value="ds-lace">围裙与花边</option>
+        </optgroup>
+      </select>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    </label>
+    <div class="selector" id="axes" role="group" aria-label="头部六向正交" hidden>
+      <label>
+        <select id="head-layer" aria-label="头部图层">
+          <option value="hair">带发</option>
+          <option value="form">素头</option>
+          <option value="shell">灰模</option>
+          <option value="flow">全长</option>
+        </select>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      </label>
+      <button data-axis="front" aria-label="正面">前</button>
+      <button data-axis="back" aria-label="正后方">后</button>
+      <button data-axis="side-left" aria-label="角色左侧">左</button>
+      <button data-axis="side-right" aria-label="角色右侧">右</button>
+      <button data-axis="top" aria-label="正上方">上</button>
+      <button data-axis="bottom" aria-label="正下方">下</button>
+    </div>
+    <button id="locate" hidden aria-label="回到骑手" title="回到骑手"></button>
+    <nav aria-label="骑行播放与镜头">
+      <button data-action="play" aria-label="暂停骑行" title="暂停骑行（空格）">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle class="guide" cx="16" cy="16" r="13"/>
+          <circle class="lap" cx="16" cy="16" r="13" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 16 16)"/>
+          <path class="pause" d="M11.4 10.5h3.2v11h-3.2zm6 0h3.2v11h-3.2z"/>
+          <path class="play" d="M12.4 9.7 23 16l-10.6 6.3z"/>
+        </svg>
+      </button>
+      <button data-view="ride" aria-pressed="true" aria-label="湖畔骑行"><span>湖畔</span>骑行</button>
+      <button data-view="front" aria-pressed="false" aria-label="迎面车头"><span>迎面</span>车头</button>
+      <button data-view="face" aria-pressed="false" aria-label="面部特写">面部<span>特写</span></button>
+      <button data-view="passenger" aria-pressed="false" aria-label="后座大肥鱼 DS 娘"><span>大肥鱼</span><span class="mobile-name">后座</span></button>
+      <button data-view="basket" aria-pressed="false" aria-label="车篮细节">车篮<span>细节</span></button>
+      <button data-view="figure" aria-pressed="false" aria-label="独立人车"><span>独立</span>人车</button>
+      <button data-view="water" aria-pressed="false" aria-label="湖面波光"><span>湖面</span>波光</button>
+      <button data-view="town" aria-pressed="false" aria-label="湖畔小镇"><span>湖畔</span>小镇</button>
+      <button data-view="lake" aria-pressed="false" aria-label="环湖全景">环湖<span>全景</span></button>
+      <div class="scrubber">
+        <input id="progress" type="range" aria-label="环湖进度" step=".1" min="0" value="0" disabled>
+        <span id="position" aria-hidden="true"></span>
+      </div>
+    </nav>
+    <output id="status" role="status" aria-live="polite">正在载入三维场景…</output>
+    <noscript>请启用 JavaScript 查看三维场景。</noscript>
+  </main>
+  <script id="scene-data" type="application/octet-stream" data-sky="alps.webp" data-src="lake-1.bin lake-2.bin lake-3.bin lake-4.bin"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>
