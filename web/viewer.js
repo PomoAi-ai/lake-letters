@@ -1,4 +1,4 @@
-import { Vector3, PerspectiveCamera, Scene, TextureLoader, WebGLRenderer } from 'three'
+import { Vector3, PerspectiveCamera, Scene, Texture, TextureLoader, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { readScene, skyUrl } from './assets.js'
 import { lightExhibit, galleryLens } from './look.js'
@@ -8,7 +8,7 @@ import { poses,studioLens,turnPose } from './studio.js'
 import { headStudy } from './head.js'
 import { sculpt } from './portrait/forms.js'
 import closeups from './shots.json'
-import { watchLoading, connectPostcard } from './postcard.js'
+import { watchLoading, connectPostcard, followRice } from './postcard.js'
 
 const canvas = document.getElementById('scene')
 const poster = document.getElementById('poster')
@@ -26,6 +26,7 @@ const tabs = buttons.filter(b => b.dataset.view)
 const action = name => document.querySelector('[data-action="'+name+'"]')
 const query = new URLSearchParams(location.search)
 const postcard = window !== parent && query.get('card') === '1'
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 // The two spans below are measured in scene metres at the focal point.
 // A tall phone screen needs a three-quarter view to keep the full bike in frame.
@@ -120,20 +121,22 @@ function bindTools(camera,controls,choose,reset){
   action('out').onclick = () => zoom(1/.82)
   action('reset').onclick = reset
   action('hide').onclick = toggleInterface
-  const full = action('fullscreen')
-  full.hidden = !document.fullscreenEnabled
-  full.onclick = async () => {
-    try {
-      if(document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-    } catch(error) {
-      if(!(error instanceof TypeError)) throw error
-      notify('当前页面未获全屏权限。')
+  if(!postcard) {
+    const full = action('fullscreen')
+    full.hidden = !document.fullscreenEnabled
+    full.onclick = async () => {
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen()
+        else await document.documentElement.requestFullscreen()
+      } catch(error) {
+        if(!(error instanceof TypeError)) throw error
+        notify('当前页面未获全屏权限。')
+      }
     }
+    document.addEventListener('fullscreenchange',()=>{
+      pressed(full, !!document.fullscreenElement, document.fullscreenElement?'退出全屏':'全屏')
+    })
   }
-  document.addEventListener('fullscreenchange',()=>{
-    pressed(full, !!document.fullscreenElement, document.fullscreenElement?'退出全屏':'全屏')
-  })
   const keys = {
     '0':reset, '=':()=>zoom(.82), '+':()=>zoom(.82), '-':()=>zoom(1/.82),
     h:toggleInterface, ArrowLeft:()=>controls.rotateLeft(.14), ArrowRight:()=>controls.rotateLeft(-.14),
@@ -160,11 +163,15 @@ async function start() {
 
   const ultra = query.get('quality')==='high'
   const highQuality = ultra || (query.get('quality')!=='balanced' && matchMedia('(pointer:fine)').matches)
+  const alps = document.getElementById('alps')
+  const skyTexture = alps ? alps.decode().then(()=>{
+    const texture = new Texture(alps)
+    texture.needsUpdate=true
+    return texture
+  }) : new TextureLoader().loadAsync(skyUrl)
   const [model, sky] = await Promise.all([
     readScene(highQuality),
-    new TextureLoader().loadAsync(skyUrl).catch(()=>{
-      throw new Error('无法读取雪山背景。请检查 alps.webp 是否完整后重试。')
-    }),
+    skyTexture.catch(()=>{ throw new Error('无法读取雪山背景。请检查场景图片后重试。') })
   ])
   if(status.dataset.state==='error' || context.isContextLost()) return
   const scene = new Scene()
@@ -182,6 +189,8 @@ async function start() {
   let axis=query.get('axis') ?? 'front'
   if(query.has('layer'))layer.value=query.get('layer')
   const mapPoint=new Vector3()
+  const openingEye=new Vector3(), openingAim=new Vector3()
+  let opening=1
   let watchingWater=false
   function render(time,seeking) {
     const rider=ride.step(time,view)
@@ -194,7 +203,24 @@ async function start() {
       return
     }
     lensCamera.copy(camera,false)
-    const target=ride.frame(view,lensCamera,camera.position,controls.target)
+    if(postcard && view==='passenger' && document.body.classList.contains('embedded') && !reduceMotion.matches) {
+      const span=followRice(time,views.ride,camera.position,controls.target)
+      lensCamera.fov=360/Math.PI*Math.atan(span/(2*controls.getDistance()))
+    }
+    let eye=camera.position, aim=controls.target
+    if(opening<1 && view==='ride') {
+      // Keep the postcard's visible 8:5 crop at the start, even on a phone.
+      // The controls retain the final pose while the render camera moves.
+      const wide=views.ride
+      eye=openingEye.fromArray(wide.eye).lerp(eye,opening)
+      aim=openingAim.fromArray(wide.aim).lerp(aim,opening)
+      const start=wide.height*Math.max(1,1.6/camera.aspect)
+      const end=2*controls.getDistance()/camera.projectionMatrix.elements[5]
+      const span=start+(end-start)*opening
+      lensCamera.fov=360/Math.PI*Math.atan(span/(2*eye.distanceTo(aim)))
+      lensCamera.view.offsetY*=opening
+    }
+    const target=ride.frame(view,lensCamera,eye,aim)
     const range=controls.getDistance()
     lensCamera.near=view==='lake'||view==='town' ? Math.max(.1,.154*range) :
       view==='water' ? .093 : Math.max(.032,Math.min(3,range*.225))
@@ -308,7 +334,7 @@ async function start() {
   else if(detail) choose(closeups[detail].view,'',closeups[detail])
   else choose(preset||'ride')
   const shot=framing=>selectShot(framing,choose,ride,model.userData)
-  draw=playback(canvas,action('play'),render,shot,query.get('autoplay')!=='0' && !initialPose,notify)
+  draw=playback(canvas,action('play'),render,shot,!postcard && query.get('autoplay')!=='0' && !initialPose,notify)
   pose.onchange=()=>pose.value?setPose(pose.value):choose('figure')
   for(const button of directions)button.onclick=()=>{
     axis=button.dataset.axis
@@ -344,10 +370,19 @@ async function start() {
   buttons.forEach(b => b.disabled = false)
   poster.hidden = true
   status.hidden = true
-  if (postcard) connectPostcard({action, fit(expanded) {
-    if (!expanded) choose('ride')
-    else { lens(canvas.clientWidth, canvas.clientHeight); draw() }
-  }})
+  if (postcard) connectPostcard({
+    action, toggleInterface,
+    reveal(progress) {
+      opening=progress
+      draw()
+    },
+    fit(expanded, closeup) {
+      opening=1
+      if (!expanded) choose('ride')
+      else if (closeup) choose('passenger')
+      else { lens(canvas.clientWidth, canvas.clientHeight); draw() }
+    }
+  })
   window.dispatchEvent(new Event('lake-ready'))
 }
 

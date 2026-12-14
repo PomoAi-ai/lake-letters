@@ -6,20 +6,24 @@
   <meta name="theme-color" content="#133b3d">
   <title>湖光来信 · 晴岚　/　Claude 娘与大肥鱼 DS 娘的四季骑行</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="preload" as="fetch" crossorigin href="shore-1.bin">
-  <link rel="preload" as="fetch" crossorigin href="shore-2.bin">
-  <link rel="preload" as="fetch" crossorigin href="shore-3.bin">
-  <link rel="preload" as="fetch" crossorigin href="shore-4.bin">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="preload" as="script" href="viewer.js?v=6">
+  <link rel="preload" as="fetch" crossorigin href="wind.bin?v=5" fetchpriority="high">
+  <link rel="preload" as="fetch" crossorigin href="rider.bin?v=5">
+  <link rel="preload" as="fetch" crossorigin href="curls.bin?v=5">
+  <link rel="preload" as="fetch" crossorigin href="garden.bin?v=5">
+  <link rel="preload" as="fetch" crossorigin href="village.bin?v=5">
+  <link rel="preload" as="fetch" crossorigin href="avenue.bin?v=5">
+  <link rel="preload" as="fetch" crossorigin href="wardrobe.bin?v=5">
 </head>
 <body>
   <main>
     <canvas id="scene" tabindex="0" aria-label="Claude 娘与大肥鱼 DS 娘的四季环湖三维骑行动画" aria-describedby="gestures"></canvas>
-    <p id="gestures" class="sr-only">从夏日出发，沿湖骑过秋冬，穿过春花再回到夏天。按空格暂停或继续，拖动旋转画面，滚轮或双指缩放。用四季路段跳至夏日、晨雾、金秋、秋雨、冬雪或春花。右上角可开启配乐和鲸鲸声。下方可切换镜头或拖动环湖进度。独立人车里可选定妆角度，自由旋转查看头部。全景中点橙色标记跟随骑手。</p>
+    <p id="gestures" class="sr-only">从夏日出发，沿湖骑过秋冬，穿过春花再回到夏天。按空格暂停或继续，拖动旋转画面，滚轮或双指缩放。用四季路段跳至夏日、晨雾、金秋、秋雨、冬雪或春花。右上角可开启配乐和大肥鱼配音。下方可切换镜头或拖动环湖进度。独立人车里可选定妆角度，自由旋转查看头部。全景中点橙色标记跟随骑手。</p>
     <picture>
       <source media="(max-aspect-ratio: 1/1)" srcset="portrait.webp">
       <img id="poster" src="poster.webp" alt="Claude 娘骑着湖绿色单车，后座的大肥鱼 DS 娘正举起鲸鱼饭碗和筷子" fetchpriority="high">
-    </picture>
+    </picture><picture hidden><source type="image/avif" srcset="alps.avif"><img id="alps" src="alps.webp" alt=""></picture>
 
     <h1><a class="home" href="../" aria-label="返回湖光来信首页">
       <span class="sr-only">湖光来信</span>
@@ -37,7 +41,7 @@
       </svg>
     </a></h1>
 
-    <audio id="music" data-track="lake.m4a" preload="none" loop></audio>
+    <audio id="music" data-track="lake.m4a?v=6" preload="none" loop></audio>
     <div class="tools" role="group" aria-label="画面与声音">
       <button data-action="out" aria-label="缩小" title="缩小">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
@@ -48,7 +52,7 @@
       <button data-action="reset" aria-label="重置视角" title="重置视角">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 2 7.5"/></svg>
       </button>
-      <button data-action="sound" aria-label="开启配乐和鲸鲸声" title="开启配乐和鲸鲸声" aria-pressed="false">
+      <button data-action="sound" aria-label="开启配乐和大肥鱼配音" title="开启配乐和大肥鱼配音" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 9h4l5-4.5v15L7 15H3Z"/>
           <path class="enter" d="m16 10 5 5m0-5-5 5"/>
@@ -79,10 +83,10 @@
       <select id="region" aria-label="四季路段，跳至相应的湖岸">
         <option value="" selected disabled>四季路段</option>
         <option value="clear">夏日</option>
-        <option value="fog">晨雾</option>
+        <option value="fog">雾湾</option>
         <option value="autumn">金秋</option>
-        <option value="rain">秋雨</option>
-        <option value="snow">冬雪</option>
+        <option value="rain">暴雨</option>
+        <option value="snow">风雪</option>
         <option value="spring">春花</option>
       </select>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
@@ -178,7 +182,7 @@
     <output id="status" role="status" aria-live="polite">正在载入三维场景…</output>
     <noscript>请启用 JavaScript 查看三维场景。</noscript>
   </main>
-  <script id="scene-data" type="application/octet-stream" data-sky="alps.webp" data-src="shore-1.bin shore-2.bin shore-3.bin shore-4.bin" data-lengths="59323778 59323778 59323778 59323778" data-packed="31134934 19849543 25971019 27349243"></script>
-  <script src="viewer.js?v=4"></script>
+  <script id="scene-data" data-card type="application/octet-stream" data-sky="alps.webp" data-src="wind.bin?v=5 rider.bin?v=5 curls.bin?v=5 garden.bin?v=5 village.bin?v=5 avenue.bin?v=5 wardrobe.bin?v=5" data-lengths="13564800 20872648 16175192 26604684 21879592 24346704 16177420" data-packed="1991473 4849153 3715960 4776285 3521503 4889779 4428988"></script>
+  <script src="viewer.js?v=6"></script>
 </body>
 </html>

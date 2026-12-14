@@ -20,7 +20,7 @@ export function playback(canvas,playButton,render,shot,autoplay,notify) {
   let audible=false
   function setSound(on) {
     audible=on
-    sound.title=on?'关闭配乐和鲸鲸声':'开启配乐和鲸鲸声'
+    sound.title=on?'关闭配乐和大肥鱼配音':'开启配乐和大肥鱼配音'
     sound.setAttribute('aria-label',sound.title)
     sound.setAttribute('aria-pressed',String(on))
     syncSound()
@@ -44,7 +44,7 @@ export function playback(canvas,playButton,render,shot,autoplay,notify) {
   }
   sound.onclick=()=>{
     setSound(!audible)
-    if(!active) notify(audible?'配乐和鲸鲸声已开启。':'声音已关闭。')
+    if(!active && !document.body.classList.contains('postcard')) notify(audible?'配乐和大肥鱼配音已开启。':'声音已关闭。')
   }
   music.onerror=soundError
   music.onloadedmetadata=()=>{
@@ -86,11 +86,12 @@ export function playback(canvas,playButton,render,shot,autoplay,notify) {
   function tick(stamp) {
     next=0
     if(active && last!==undefined) {
-      if(audible && !music.paused && music.readyState>=HTMLMediaElement.HAVE_METADATA) {
-        // Follow the looping clock through seeks and buffering so a call stays in sync.
+      if(!audible) time+=Math.min(.15,Math.max(0,stamp-last)/1000)
+      else if(!music.paused && !music.seeking && music.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA) {
+        // Keep the cue at its first pose during a slow initial byte-range request.
         const t=music.currentTime
         time=t+Math.round((time-t)/lapSeconds)*lapSeconds
-      } else time+=Math.min(.15,Math.max(0,stamp-last)/1000)
+      }
     }
     last=stamp
     paint()
@@ -142,10 +143,14 @@ export function playback(canvas,playButton,render,shot,autoplay,notify) {
     cancel()
   })
   document.addEventListener('visibilitychange',visibility)
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting
-    visibility()
-  }).observe(canvas)
+  // The postcard's parent already pauses and resumes us. An independent
+  // observer inside that frame can be one scroll behind on quick jumps.
+  if(!document.body.classList.contains('postcard')) {
+    new IntersectionObserver(entries=>{
+      visible=entries.at(-1).isIntersecting
+      visibility()
+    }).observe(canvas)
+  }
   play(autoplay)
   seek(0)
   window.lakeRide=Object.freeze({

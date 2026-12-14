@@ -51,7 +51,7 @@ export function deformMeshes(meshes,bind,changeNormals=true) {
 
 // Periodic Catmull-Rom interpolation passes through each sampled pose without a hitch at wrap.
 function legs(group,data) {
-  const bytes = s => Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
+  const bytes = s => s instanceof ArrayBuffer ? s : Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
   const coords = new Int16Array(bytes(data.positions))
   const normals = new Int8Array(bytes(data.normals))
   const { unit,posture } = data

@@ -85,6 +85,7 @@ export function cycle(model,art) {
   const passenger=animatePassenger(rigs,bind,picnic)
   const boats=regatta(model)
   const flow=groom(rigs,model.userData.groom,art.highQuality,model.userData.silk)
+  delete model.userData.silk
   // Only filter direct meshes. The nested rigs carry the jaw, eyes and lips.
   const ornaments=['head','dsHead'].flatMap(id=>rigs.get(id).children.filter(mesh=>
     mesh.isMesh && !/^(Silk skin|Ear ·|Apricot porcelain|Milk and peaches|Ink · cinnamon)/.test(mesh.material.name)))
@@ -119,7 +120,7 @@ export function cycle(model,art) {
     }
     level.copy(rider.quaternion).invert().multiply(heading)
     const shift=pose(time,phase,level,bend,time%lapSeconds)
-    passenger(time,phase,level)
+    passenger(time,phase,level,view==='figure')
     if(!form)flow(time,phase,view)
     // Track the face and basket in their close shots, independent of the bank of the wheels.
     offset.copy(rider.position)

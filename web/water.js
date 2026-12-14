@@ -473,7 +473,8 @@ void main() {
   vec3 local=groundClimate(p);
   vec3 rippling=vec3(0.);
   if(local.y>.001 && footprint<.062)rippling=rainRings(p,footprint)*local.y;
-  n.xz+=rippling.xy*.18;
+  n.xz+=rippling.xy*.265;
+  n.xz+=local.y*(.078*chop+.125*fleck.xy);
   vec2 drift=cameraPosition.xz*vec2(.0025,-.0019)+vec2(.0034,-.0047)*time;
   vec3 chips=facets(v,drift);
   vec3 weather=gusts(p);
@@ -522,7 +523,7 @@ void main() {
   c+=light*gleam*(bright+stars*1.345)*(1.-.89*air.y-.58*air.x-.44*air.z);
   c*=1.+local.x*vec3(.31,.12,.12)+local.y*vec3(-.231,-.514,-.321)+local.z*year.y*vec3(.32,.084,.271);
   c=mix(c,vec3(.66,.791,.953),local.z*year.y*.23*(.62+.36*breeze.x));
-  c+=local.y*vec3(.036,.038,.056)+rippling.z*vec3(.231,.439,.552);
+  c+=local.y*vec3(.013,.019,.033)+rippling.z*vec3(.324,.552,.681);
 
   float tail=.46-wake.x;
   float arm=abs(wake.y)-.34*tail-.031;
@@ -538,7 +539,8 @@ void main() {
   float spume=texture2D(grain,p*1.45+vec2(.12,-.11)*time).a-.5;
   float whitecap=smoothstep(.014,.037,lake.y)*(.053+.83*breaker)
                 *smoothstep(.09,.463,1.17*spume+.27*chop.y+1.06*fleck.z+.26*breeze.y);
-  float froth=foam*.89+.46*collar*bubbles+whitecap*lake.w*(1.-lake.z);
+  float squall=local.y*smoothstep(.11,.39,lake.y+.11*chop.x)*smoothstep(.17,.481,spume+.53*fleck.r);
+  float froth=.58*squall+foam*.89+.46*collar*bubbles+whitecap*lake.w*(1.-lake.z);
   c=mix(c,vec3(.965,1.,.947),clamp(froth,0.,1.));
   gl_FragColor=vec4(aerialWash(c,cameraPosition,-v,reach),1.);
   #include <colorspace_fragment>

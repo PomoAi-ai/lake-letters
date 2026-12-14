@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>湖光来信 · 湖畔放映室</title>
+  <link rel="icon" href="images/sun.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lake.css?v=6">
+  <style>
+    main {width:min(94vw,1180px,calc((100dvh - 172px)*16/9));margin:auto}
+    body {display:grid;align-items:center;min-height:100dvh}
+    header,nav,footer {display:flex;align-items:center;gap:24px}
+    header,footer {justify-content:space-between;min-height:66px;line-height:1.45}
+    h1 {font:600 clamp(22px,2.55vw,36px)/1.2 var(--song);letter-spacing:.05em}
+    nav a {border-bottom:2px solid transparent;padding:10px 0;white-space:nowrap}
+    nav a[aria-current=true],a:hover {color:var(--rust);border-color:currentColor}
+    video {display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink);box-shadow:var(--lift)}
+    footer {font-size:14px}
+    @media(max-width:720px){
+      header {flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:10px}
+      video:not(:fullscreen)::cue {font-size:14px}
+      main {width:92vw}
+      footer,footer .read {font-size:12px}
+    }
+    @media(max-height:490px){
+      main {width:min(99vw,calc((100dvh - 58px)*16/9))}
+      footer {display:none}
+      header {min-height:50px;flex-direction:row;align-items:center;font-size:12px;margin:0}
+      header h1 {display:none}
+      nav {gap:12px}
+    }
+  </style>
+  <script src="film.js?v=6" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="index.html" aria-label="返回湖光来信首页"><img src="images/wordmark.svg" alt="湖光来信" width="116" height="22"></a>
+      <h1>一镜四季</h1>
+      <nav aria-label="切换影片">
+        <a data-version="one-take" href="#one-take">30 秒 · 穿越四季</a>
+        <a data-version="film" href="#film">64 秒 · 宣传片</a>
+      </nav>
+    </header>
+    <video controls playsinline preload="none" width="1920" height="1080" aria-label="湖光来信四季骑行短片">
+      <track kind="captions" srclang="zh" label="中文（含声音说明）">
+    </video>
+    <footer><span role="status">戴上耳机，听她喊鲸鲸。</span><a class="read" href="index.html">回湖畔骑车 ↗</a></footer>
+    <noscript><a href="film/one-take.mp4">一镜四季</a> · <a href="film/lake-letters.mp4">致湖对岸的你</a></noscript>
+  </main>
+</body>
+</html>

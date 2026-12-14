@@ -4,7 +4,7 @@
 <p align="center"><strong>沿湖骑一圈，刚好是四季。</strong></p>
 <p align="center">
   <a href="https://pomoai-ai.github.io/lake-letters/">首页</a> ·
-  <a href="https://pomoai-ai.github.io/lake-letters/#one-take">30 秒一镜四季</a> ·
+  <a href="https://pomoai-ai.github.io/lake-letters/film.html#one-take">30 秒一镜四季</a> ·
   <a href="https://pomoai-ai.github.io/lake-letters/#portraits">角色定妆照</a> ·
   <a href="https://pomoai-ai.github.io/lake-letters/ride/"><strong>3D 骑行</strong></a> ·
   <a href="https://pomoai-ai.github.io/lake-letters/letters.html">创作手记</a> ·
@@ -17,9 +17,17 @@ Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍�
 
 **这段动画可以自己掌镜。** 一圈六分钟，随时可以暂停、绕到车头、靠近一根发丝，或从高处俯瞰整座湖。点右上角的扬声器，听四季的配乐和后座传来的“哦鲸鲸”。
 
-[看 30 秒《一镜四季》](https://pomoai-ai.github.io/lake-letters/#one-take)　车轮转起来，大肥鱼举起碗，冲你眨了一只眼。听见那声“鲸鲸”，大小姐还看着前路，嘴角却扬了起来。镜头跟着单车穿过秋雨、初雪和樱花，回到夏天。
+[看 30 秒《一镜四季》](https://pomoai-ai.github.io/lake-letters/film.html#one-take)　车轮转起来，大肥鱼举起碗，冲你眨了一只眼。听见那声“鲸鲸”，大小姐还看着前路，嘴角却扬了起来。雨点砸下来，她赶忙把碗捧到嘴边，连吃三口。等她抬起头，湖岸已经白了。再穿过一阵樱花雨，夏天又回来了。
 
-首页先显示一张湖畔明信片。画面进入视口后，约 81 MiB 的三维资源在后台载入，首帧就绪便自动骑行。点全屏能接着看，往下读制作过程时会暂停。也可以直接去看[定妆照](https://pomoai-ai.github.io/lake-letters/#portraits)或[创作手记](https://pomoai-ai.github.io/lake-letters/letters.html)，影片只在打开时加载。
+首页先在小窗里显示封面，同时载入 3D 场景。**第一帧画好后，骑行画面自动铺满网页**，浏览器的标签栏和地址栏仍然可用。按 `Esc` 或点右上角的「返回小窗」可以收起画面，骑行进度会保留。往下读[制作过程](https://pomoai-ai.github.io/lake-letters/#making)和[创作手记](https://pomoai-ai.github.io/lake-letters/letters.html)时，画面和声音一起暂停。首页没有视频播放器。
+
+| 湖边时刻 | 这一站看什么 |
+| --- | --- |
+| [00:54 · 晨雾](https://pomoai-ai.github.io/lake-letters/ride/?region=fog) | 雾团一层层涌上路面，湖对岸的钟楼时隐时现。 |
+| [02:29 · 暴雨](https://pomoai-ai.github.io/lake-letters/ride/?view=passenger&t=148.5) | 大肥鱼把饭碗捧到下巴底下，眯起眼睛，赶紧扒了几口。 |
+| [02:56 · 放晴](https://pomoai-ai.github.io/lake-letters/ride/?t=176) | 肩头还挂着雨珠，阳光一点点晒干裙摆。 |
+| [03:40 · 风雪](https://pomoai-ai.github.io/lake-letters/ride/?region=snow) | 风卷起近处的雪片，一直吹到车轮前。 |
+| [04:39 · 春樱](https://pomoai-ai.github.io/lake-letters/ride/?region=spring) | 湖水转绿，花瓣迎面飞来。 |
 
 ## 从哪一站出发？
 
@@ -50,7 +58,7 @@ Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍�
 
 [在 115° 看看额头的弧线](https://pomoai-ai.github.io/lake-letters/ride/portrait.html?shape=B&mode=clay&detail=forehead&angle=115&compare=1&left=previous)。拖动灰模，看眉骨怎样过渡到眼眶。换到耳后和手部机位，能看见耳垂下的空间和握把内侧的拇指。也可以翻看[同角度的静态对照](https://pomoai-ai.github.io/lake-letters/ride/portrait-report.html)。
 
-[创作手记](https://pomoai-ai.github.io/lake-letters/letters.html) 收录了 24 轮对话中的 54 条创作原话。搜索「头发」「后座」「雾」能找到当时的要求。展开小结可以读到处理方式，旁边的链接会将镜头带到作品中的对应位置。
+[创作手记](https://pomoai-ai.github.io/lake-letters/letters.html) 收录了 25 轮对话中的 56 条创作原话。搜索「头发」「后座」「大白饭」能找到当时的要求。展开小结可以读到处理方式，旁边的链接会将镜头带到作品中的对应位置。
 
 ## 转动镜头
 
@@ -59,7 +67,8 @@ Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍�
 | 改变角度 | 左键拖动 | 单指拖动 |
 | 靠近或拉远 | 滚轮或 `+` / `-` | 双指缩放 |
 | 暂停或继续 | 播放按钮，或画布聚焦后按空格 | 点播放按钮 |
-| 配乐与鲸鲸声 | 右上角扬声器 | 点扬声器 |
+| 配乐和「鲸鲸」 | 右上角扬声器 | 点扬声器 |
+| 收回首页小窗 | `Esc` 或右上角「返回小窗」 | 点右上角的缩小图标 |
 | 回到初始角度 | `0` 或复位按钮 | 点复位按钮 |
 
 播放器需要支持 WebGL 2 的现代浏览器。高精度模型占用较多图形内存，[均衡画质](https://pomoai-ai.github.io/lake-letters/ride/?quality=balanced) 会降低绘制分辨率与附加发丝密度。
@@ -68,13 +77,13 @@ Claude 大小姐踩着踏板，橘色长卷发从后座大肥鱼的蓝色发箍�
 
 《一镜四季》里有两声“鲸鲸”。第一次大肥鱼满心欢喜，第二次她看见雪，声音里多了点好奇。[单独听她喊一声](https://pomoai-ai.github.io/lake-letters/#whale)。
 
-[64 秒宣传片《致湖对岸的你》](https://pomoai-ai.github.io/lake-letters/#film)从鸟鸣和钢琴开始。听到车铃时，镜头贴近踏板，等大小姐再睁眼，冬雪已经换成了樱花。影片可在播放器里打开中文字幕，里面也写下了画面外的声音。
+[64 秒宣传片《致湖对岸的你》](https://pomoai-ai.github.io/lake-letters/film.html#film)从鸟鸣和钢琴开始。听到车铃时，镜头贴近踏板，等大小姐再睁眼，冬雪已经换成了樱花。影片可在播放器里打开中文字幕，里面也写下了画面外的声音。
 
-[《鲸鲸的四季》](https://pomoai-ai.github.io/lake-letters/ride/lake.m4a) 是随车播放的六分钟原声。打开声音后，拖动进度条或跳到秋雨，车轮声、雨声和后座的呼喊也会一起换到那一站。
+[《鲸鲸的四季》](https://pomoai-ai.github.io/lake-letters/ride/lake.m4a) 是随车播放的六分钟原声。打开声音后，拖动进度条或跳到秋雨，配乐、车轮声和雨声也会跟着画面走。
 
 ## 在本地继续制作
 
-用静态服务器打开 [`docs/`](docs/)，即可查看首页、手记和播放器。发布用的场景已经分成四份，无需先安装 Blender。
+用静态服务器打开 [`docs/`](docs/)，即可查看首页、手记和播放器。首页与独立骑行页共用约 26.9 MiB 的七份模型数据，连同渲染脚本、样式与雪山约 28.2 MiB。要逐根检查发丝，可以打开[原始精度播放器](https://pomoai-ai.github.io/lake-letters/ride/master.html?quality=high)。两种版本都无需先安装 Blender。
 
 ```sh
 uv run --no-project python3 -m http.server 8080 --bind 127.0.0.1 --directory docs

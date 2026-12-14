@@ -15,12 +15,12 @@ function inlineBytes(text) {
 
 // Start the two independent grooms while meshopt is unpacking the lake.
 // A local single-file copy uses the identical numeric path in hair.js.
-const decoderURL = 'shore.js?v=4'
+const decoderURL = 'shore.js?v=5'
 async function prepareHair(curves, long, high) {
   const worker = new Worker(decoderURL)
   try {
     return await new Promise((resolve, reject) => {
-      worker.onmessage = event => resolve(event.data)
+      worker.onmessage = ({data}) => data.error ? reject(new Error(data.error)) : resolve(data)
       worker.onerror = event => reject(new Error('无法生成发丝。' + event.message))
       worker.postMessage({guides:curves.filter(([tail])=>Boolean(tail)===long), long, high})
     })
@@ -32,6 +32,7 @@ async function prepareHair(curves, long, high) {
 // Read the compressed views in place. Giving the entire GLB to GLTFLoader
 // would copy its binary chunk before allocating the decoded attributes.
 export async function readScene(highQuality) {
+  if (source.hasAttribute('data-card')) return readCard(highQuality)
   const buffer = await sceneBytes()
   const header = new DataView(buffer)
   const length = header.getUint32(12, true)
@@ -90,26 +91,54 @@ async function sceneBytes() {
   return new Response(stream).arrayBuffer()
 }
 
-async function readParts(files) {
+// Give GLTFLoader the original typed views directly. There is no contiguous
+// multi-hundred-megabyte binary copy or second parse on the main thread.
+async function readCard(highQuality) {
+  const files=source.dataset.src.split(' ')
+  const {lengths,part,controller}=downloads(files)
+  const views=[]
+  let doc, silk
+  const workers=files.map(()=>new Worker(decoderURL))
+  try {
+    await Promise.all(files.map(async (file,index)=>{
+      const worker=workers[index]
+      const decoded=new Promise((resolve,reject)=>{
+        worker.onerror=event=>reject(new Error('三维解码器无法启动。'+event.message))
+        worker.onmessage=({data})=>data.error ? reject(new Error(data.error)) : resolve(data)
+      })
+      const [{doc:header,views:buffers}]=await Promise.all([decoded,part(file,index).then(input=>{
+        worker.postMessage({input,size:lengths[index],card:true},[input.buffer])
+      })])
+      worker.terminate()
+      for(const [id,buffer] of buffers) views[id]=buffer
+      if(header) {
+        doc=header
+        const {groom}=doc.scenes[doc.scene].extras
+        silk=await Promise.all([false,true].map(long=>prepareHair(groom,long,highQuality)))
+      }
+    }))
+  } finally {
+    controller.abort()
+    for(const worker of workers) worker.terminate()
+  }
+  if(!doc || !doc.bufferViews.every((view,i)=>view.byteLength===views[i]?.byteLength))
+    throw Error('未能还原完整的湖岸模型。')
+  const loader=new GLTFLoader()
+  loader.register(()=>({name:'LAKE_card',loadBufferView:id=>Promise.resolve(views[id])}))
+  const {scene}=await loader.parseAsync(doc,'')
+  scene.userData.silk=silk
+  return scene
+}
+
+function downloads(files) {
   const sizes = source.dataset.packed.split(' ').map(Number)
   const lengths = source.dataset.lengths.split(' ').map(Number)
   if ([sizes,lengths].some(list => list.length !== files.length ||
       list.some(n => !Number.isSafeInteger(n) || n <= 0))) throw new Error('缺少场景分片大小。')
-  const scene = new Uint8Array(lengths.reduce((sum,n)=>sum+n,0))
   const total = sizes.reduce((a, b) => a + b)
   const status = document.getElementById('status')
   const controller = new AbortController()
-  const worker = new Worker(decoderURL)
-  let received = 0, percent = -1, done = 0
-  const assembled = new Promise((resolve, reject) => {
-    worker.onerror = () => reject(new Error('无法启动场景解码器，请检查 shore.js。'))
-    worker.onmessage = ({data}) => {
-      if (data.error) return reject(new Error(data.error))
-      scene.set(data.bytes, data.offset)
-      if (++done === files.length) resolve()
-    }
-  })
-
+  let received = 0, percent = -1
   async function part(file, index) {
     const response = await download(file, controller.signal)
     const input = new Uint8Array(sizes[index])
@@ -129,12 +158,33 @@ async function readParts(files) {
       }
     }
     if (used !== input.length) throw new Error('场景分片不完整 ' + file)
+    return input
+  }
+  return {lengths,part,controller}
+}
+
+async function readParts(files) {
+  const {lengths,part,controller}=downloads(files)
+  const scene = new Uint8Array(lengths.reduce((sum,n)=>sum+n,0))
+  let done = 0
+  const worker = new Worker(decoderURL)
+  const assembled = new Promise((resolve, reject) => {
+    worker.onerror = () => reject(new Error('无法启动场景解码器，请检查 shore.js。'))
+    worker.onmessage = ({data}) => {
+      if (data.error) return reject(new Error(data.error))
+      scene.set(data.bytes, data.offset)
+      if (++done === files.length) resolve()
+    }
+  })
+
+  async function expand(file,index) {
+    const input=await part(file,index)
     const offset = lengths.slice(0,index).reduce((sum,n)=>sum+n,0)
     worker.postMessage({input, offset, size:lengths[index]}, [input.buffer])
   }
 
   try {
-    await Promise.all([assembled, ...files.map(part)])
+    await Promise.all([assembled, ...files.map(expand)])
     return scene.buffer
   } finally {
     controller.abort()

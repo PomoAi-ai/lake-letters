@@ -190,6 +190,8 @@ const fragment=/* glsl */ `
 function atlas({data,width,height},format,type) {
   const texture=new DataTexture(data,width,height,format,type)
   texture.magFilter=texture.minFilter=NearestFilter
+  // The shader samples the same rest paths for the entire ride.
+  texture.onUpdate=t=>{ t.image.data=null }
   texture.needsUpdate=true
   return texture
 }

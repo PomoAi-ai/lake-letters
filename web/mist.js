@@ -21,6 +21,8 @@ const wisps=[
   [52.8,-5.1,1.42, 3.81,2.37,3.92,2.01,.34],
   [53.69,1.1,.37, 1.91,.82,3.71,1.49,.44],
   [54.44,-.15,.63, 2.54,1.25,3.62,1.58,-.43],
+  [53.61,-2.7,1.47, 2.85,1.98,2.85,2.18,.62],
+  [54.59,-4.6,1.21, 3.52,1.68,2.92,2.45,-.51],
   [55.17,-5.2,1.32, 3.62,2.08,4.42,2.29,.68],
   [59.2,-2.3,.4, 5.3,1.,4.9,1.52,.53],
   [60.6, 3.4,1.1, 4.4,2.,3.8,1.14,-.32],
@@ -30,6 +32,15 @@ const wisps=[
   [69.8,-2.1,.79, 6.1,1.43,4.91,1.89,.71],
   [74.4, .2,.47, 3.1,.96,4.2,1.12,-.51],
   [75.3,-6.7,.91, 4.2,1.71,5.2,1.64,.33],
+  // Tall backlit plumes on the water side span the height of the bicycle.
+  [35.74,-9.4,1.58, 4.7,3.2,4.4,2.37,.34],
+  [41.04,-2.8,1.36, 3.72,2.93,3.3,2.37,-.31],
+  [47.55,-4.8,1.38, 3.96,2.54,4.3,2.62,.71],
+  [52.38,-8.9,1.73, 4.53,2.89,3.5,2.76,-.35],
+  [59.45,-4.6,1.21, 3.83,2.27,4.2,2.36,-.54],
+  [64.75,-3.2,1.45, 2.87,2.28,3.82,2.8,.47],
+  [69.33,-5.8,1.69, 5.5,3.31,5.3,2.58,-.31],
+  [75.86,-4.7,1.44, 3.44,2.63,3.8,2.35,.43],
   // Banks rising over the grass, then islands of vapour over open water.
   [37.5,-15.,1.16, 11.,3.2,6.8,2.21,.32],
   [43.7,13.,2.7, 16.,4.4,8.,2.36,-.35],
@@ -74,7 +85,8 @@ function billows() {
       }
     }
   }
-  const data=Uint8Array.from(field,v=>Math.min(255,Math.max(0,128+v*218)))
+  const data=new Uint8Array(field.length)
+  for(let i=0;i<field.length;i++)data[i]=Math.min(255,Math.max(0,128+field[i]*218))
   const texture=new Data3DTexture(data,size,size,size)
   texture.wrapS=texture.wrapT=texture.wrapR=RepeatWrapping
   texture.magFilter=texture.minFilter=LinearFilter
@@ -83,7 +95,7 @@ function billows() {
 }
 
 
-const perPatch=87
+const perPatch=117
 const patchData=/* glsl */ `
 uniform vec4 mistOrigin[${wisps.length}],mistShape[${wisps.length}],mistWind[${wisps.length}];
 `
@@ -148,6 +160,7 @@ export function bayMist(road,camera,scene) {
   scene.add(motes)
   function update(view,seconds) {
     uniforms.mistCount.value=0
+    motes.visible=false
     if(view==='figure')return
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     active.length=0
@@ -172,7 +185,7 @@ export function bayMist(road,camera,scene) {
       shape[j]=1/x
       shape[j+1]=1/y
       shape[j+2]=1/z
-      shape[j+3]=weight/z
+      shape[j+3]=weight/z*(x>8?1.31:1.66)
       wind[j]=c
       wind[j+1]=s
       wind[j+2]=slant
@@ -234,11 +247,14 @@ vec3 throughMist(vec3 color,vec2 uv,float z){
       float level=q.y+frame.z*(.6*q.x+.36*q.z)+.83*air.g+.24*drift.r;
       float curl=1.-smoothstep(.052,.454,abs(level-.24+.69*air.b-.17*drift.a));
       float veil=1.-smoothstep(.039,.351,abs(level+.23-.43*air.b));
-      float plume=1.03*curl+.68*veil+.17*air.b;
-      float humidity=edge-.83+1.4*air.r+.44*air.a+.73*drift.g;
-      float density=smoothstep(-.23,.54,humidity+.27*plume)*smoothstep(.0,.52,edge)*max(.04,plume);
+      float plume=1.17*curl+.95*veil+.22*air.b;
+      float humidity=edge-.817+1.72*air.r+.59*air.a+.97*drift.g;
+      // Break openings in the upper parts of the clouds. Let low tendrils
+      // skim the path even when sunlight cuts through a bank at head height.
+      humidity-=.45*smoothstep(.08,.86,q.y)*(.5+air.g);
+      float density=smoothstep(-.07,.443,humidity+.31*plume)*smoothstep(.0,.48,edge)*max(.041,plume);
       // The short visible path from the lens to a face catches less haze.
-      float nearField=.035+.965*smoothstep(2.28,8.648,dist);
+      float nearField=.024+.976*smoothstep(2.91,7.31,dist);
       float w=density*span*nearField;
       // Broken morning light follows a single diagonal through the trees.
       // Project it in world space to keep different eddies under one sun.
@@ -259,8 +275,8 @@ vec3 throughMist(vec3 color,vec2 uv,float z){
     weighted+=bias*scale.w;
   }
   float light=moment/max(.0001,weighted);
-  vec3 tint=mix(vec3(.142,.207,.445),vec3(.387,.628,.906),smoothstep(-.072,.566,light));
-  tint=mix(tint,vec3(1.142,1.01,.888),smoothstep(.459,.969,light));
+  vec3 tint=mix(vec3(.113,.192,.404),vec3(.402,.633,.968),smoothstep(-.072,.566,light));
+  tint=mix(tint,vec3(1.18,1.045,.89),smoothstep(.438,1.05,light));
   float opacity=1.-exp(-thickness*mix(1.238,2.27,skyline));
   return mix(color,tint,opacity);
 }

@@ -1,6 +1,7 @@
 import { MathUtils, Matrix4, Quaternion, Vector2, Vector3 } from 'three'
+import { rescueRice, supper } from './picnic.js'
 import { longCurl } from './hair.js'
-import { lapRate, phrase } from './tempo.js'
+import { lapRate, lapSeconds, phrase } from './tempo.js'
 import { deformPositions, deformMeshes } from './drive.js'
 import { illuminatedEyes, skinTone } from './eyes.js'
 
@@ -252,7 +253,7 @@ function hairTips(waves,focus) {
 }
 
 export function animatePassenger(rigs,matrix,picnic){
-  const {head,focus,gaze,expression}=faceControls(rigs,matrix,true)
+  const {head,bind,focus,gaze,expression}=faceControls(rigs,matrix,true)
   const wave=rigs.get('dsWave')
   head.add(wave)
   const wind=hairTips(wave,focus)
@@ -261,7 +262,11 @@ export function animatePassenger(rigs,matrix,picnic){
   const hinge=new Vector3(-.908,.824,.012)
   const turn=new Quaternion(),nod=new Quaternion(),axis=new Vector3(0,0,1)
   const pivot=new Vector3()
-  return (seconds,phase,level)=>{
+  const pivotTurn=new Quaternion()
+  const tiltAxis=new Vector3(Math.sin(58*Math.PI/180),0,-Math.cos(58*Math.PI/180))
+  let feed
+  return (seconds,phase,level,posing)=>{
+    const meal=posing?null:supper(seconds)
     const t=phrase(seconds,23)
     const attending=1-ease(t,1.09,2.26)+ease(t,21.76,23)+glance(t,4.31,.824,1.53,.81)
                    +glance(t,10.26,.61,2.168,.84)+glance(t,18.51,.68,1.75,.83)
@@ -274,16 +279,33 @@ export function animatePassenger(rigs,matrix,picnic){
     // the lips between “哦” and the two shorter “鲸” syllables.
     const consonants=.82*glance(t,.415,.112,.079,.102)+.57*glance(t,.755,.092,.029,.088)
     const smile=MathUtils.clamp(.946-.951*cheer+consonants+.058*sin(seconds*lapRate(3.677)),0,1)
-    expression(seconds,shut+(1.-shut)*(.006+.037*joy),smile,-.0031*cheer-.00063*shut)
+    let blink=shut+(1.-shut)*(.006+.037*joy), release=smile, lift=-.0031*cheer-.00063*shut
+    if(meal){
+      const {w,look,bite,peek}=meal
+      gaze.x+=(-.118-.099*look-gaze.x)*w
+      gaze.y+=(-.165-.114*look+.209*peek-gaze.y)*w
+      blink+=(meal.shut-blink)*w
+      release+=(meal.smile-release)*w
+      lift+=(-.0017*peek+.001*look-.0018*bite-lift)*w
+    }
+    expression(seconds,blink,release,lift)
     arms(level,seconds,cheer,phase)
     wind(seconds)
     turn.setFromAxisAngle(upright,-.238*attending+.118*watch+.018*sin(seconds*lapRate(3.1)))
     nod.setFromAxisAngle(axis,.025*sin(seconds*lapRate(3.25))+.056*watch-.022*joy)
+    if(meal)turn.slerp(pivotTurn.setFromAxisAngle(upright,-.138-.128*meal.look+.085*meal.peek),meal.w)
     head.quaternion.copy(level).multiply(turn).multiply(nod)
+    if(meal)head.quaternion.multiply(pivotTurn.setFromAxisAngle(tiltAxis,meal.nod*meal.w))
     head.position.copy(focus).sub(pivot.copy(focus).applyQuaternion(head.quaternion))
     head.position.y+=.00261*sin(2*phase+.14)+.00217*sin(seconds*lapRate(2.68))+.00118*joy*sin(seconds*lapRate(9.43))
     head.position.z+=.00384*sin(phase-.72)
     fluke.rotation.set(.08*cos(seconds*lapRate(3.19)),.087*sin(seconds*lapRate(2.68)),(.11+.073*joy)*sin(seconds*lapRate(3.19))+.045*cos(phase))
+    if(!feed && !posing && seconds%lapSeconds>120 && seconds%lapSeconds<211)feed=rescueRice(rigs,picnic,bind,head)
+    if(meal){
+      head.position.y+=meal.w*(.004*meal.peek-.006*meal.chew)
+      fluke.rotation.z+=meal.w*(.126*sin(seconds*15)+.029*meal.peek)
+    }
+    if(feed)feed(posing?0:seconds,meal)
     fluke.position.copy(hinge).sub(pivot.copy(hinge).applyQuaternion(fluke.quaternion))
   }
 }
@@ -325,12 +347,15 @@ export function animatePortrait(rigs,matrix) {
     }
     gaze.set(.033+1.09*bend+.39*eyes+.485*(eyes-turn)+.012*sin(seconds*lapRate(2.11))+.008*sin(seconds*lapRate(.636)),
              .052+.012*sin(seconds*lapRate(3.58))+.011*cos(seconds*lapRate(1.2))-.231*eyes-.361*Math.min(eyes,0))
-    const easeLids=.041+.016*sin(seconds*lapRate(2.935))+.066*smileAt
+    // A short smile at the second cry, eyes still on the road.
+    const amused=glance(lap,152.39,.5,.66,.95)
+    const easeLids=.041+.016*sin(seconds*lapRate(2.935))+.066*smileAt+.115*amused
     const eyelids=shut+(1-shut)*easeLids
     const laugh=glance(t,2.998,.37,.55,.828)+glance(t,17.96,.585,1.34,.425)+glance(t,24.76,.54,.88,.665)
     const closed=glance(t,5.86,.83,3.62,1.25)+glance(t,13.58,.94,2.21,1.02)+glance(t,20.65,.913,2.24,.98)
     const release=MathUtils.lerp(.83-.215*smileAt-.472*laugh-.026*sin(seconds*lapRate(2.35)),.994,closed)
-    expression(seconds,eyelids,release,.0009*smileAt-.00056*shut+.00013*cos(seconds*lapRate(1.97)))
+    expression(seconds,eyelids,MathUtils.lerp(release,.285,amused),
+      .0009*smileAt+.00055*amused-.00056*shut+.00013*cos(seconds*lapRate(1.97)))
     // Pelvis stays on the saddle. The downstroke shifts the shoulders toward the supporting arm.
     delta.set(.0036*cos(2*phase-.31),.0049*sin(2*phase+.23)+.0038*sin(seconds*lapRate(1.83)),.0115*sin(phase-.55))
     lift(delta.x,delta.y,delta.z)

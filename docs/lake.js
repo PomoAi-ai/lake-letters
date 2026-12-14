@@ -8,7 +8,7 @@ for (const link of document.querySelectorAll('a[data-ride]')) {
 
 const byId = id => document.getElementById(id)
 // The still paints first. The same player stays mounted in the postcard,
-// in fullscreen and while the reader is looking at the making-of.
+// across its page-sized view and while the reader looks at the making-of.
 function mountCard() {
   const screen = byId('ride-screen')
   const cover = byId('cover')
@@ -18,17 +18,24 @@ function mountCard() {
   const buttons = Array.from(document.querySelectorAll('[data-season]'))
   const play = byId('card-play')
   const sound = byId('card-sound')
+  const canvasButton = byId('enter-card')
+  const weather = Array.from(document.querySelectorAll('[data-weather]'))
   const full = byId('card-full')
   const depart = byId('depart')
   const standalone = byId('standalone')
   const file = location.protocol === 'file:'
   const origin = file ? '*' : location.origin
-  let frame, ready = false, inView = false, expanded = false, focusBack
-  let selected = 0, first = 0, failed = false, startupTimer
-  const seconds = buttons.map(button => {
+  const frame = byId('lake-card')
+  const background = document.querySelectorAll('.skip,.mast,.greeting,.print figcaption,#content > :not(.opening),.bottom')
+  const still = screen.querySelector('picture')
+  let ready = false, inView = false, expanded = false, focusBack
+  let autoOpen = frame.hasAttribute('src') && !location.hash
+  let entrance
+  let selected = 0, requested, startupTimer
+  const seconds = button => {
     const [m,s] = button.dataset.time.split(':').map(Number)
     return m * 60 + s
-  })
+  }
 
   function send(postcard, extra = {}) {
     if (ready) frame.contentWindow.postMessage({postcard, ...extra}, origin)
@@ -40,78 +47,97 @@ function mountCard() {
   function season(index) {
     selected = index
     const button = buttons[index]
-    const {season, place, alt} = button.dataset
+    const {season, alt} = button.dataset
     for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
-    byId('caption').textContent = button.querySelector('span').textContent + ' · ' + place
     if (!ready) {
       const stem = 'images/cover-' + season
       byId('season-source').srcset = [640,896,1280,1800].map(w => stem+'-'+w+'.avif '+w+'w').join(', ')
       cover.src = stem+'.webp'
       cover.alt = alt
     }
-    standalone.href = depart.href = full.href = rideUrl('?region='+season)
   }
   function clock(t) {
     byId('moment').textContent = [Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')
     screen.parentElement.style.setProperty('--elapsed', t / 360)
     const index = t<78 || t>=331 ? 0 : t<173 ? 1 : t<258 ? 2 : 3
     if (index !== selected) season(index)
+    const stop = weather.find(button => Math.abs(seconds(button) - t) <= 12)
+    for (const item of weather) item.setAttribute('aria-pressed', String(item === stop))
+    const title = buttons[index].querySelector('span').textContent
+    const place = stop ? stop.textContent : buttons[index].dataset.place
+    byId('caption').textContent = title + ' · ' + place
+    const region = stop ? stop.dataset.weather : buttons[index].dataset.season
+    standalone.href = depart.href = full.href = rideUrl('?region=' + region)
   }
-  buttons.forEach((button,index) => button.addEventListener('click', () => {
-    season(index)
-    clock(seconds[index])
-    send('season',{seconds:seconds[index]})
+  function jump(time, rice=false) {
+    requested = {seconds:time, rice}
+    clock(Math.floor(time))
+    send('season',requested)
+    if (rice) autoOpen = false
     if (!inView || screen.getBoundingClientRect().top < 0) screen.scrollIntoView({block:'center'})
-  }))
+  }
+  for (const button of [...buttons,...weather]) button.addEventListener('click', () => jump(seconds(button)))
+  byId('picnic').onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !retry.hidden) return
+    event.preventDefault()
+    jump(148.2, true)
+  }
 
   function error(message) {
     clearTimeout(startupTimer)
-    failed = true
     ready = false
     load.hidden = play.hidden = sound.hidden = true
     screen.classList.remove('live')
-    frame.remove()
+    frame.inert = true
+    enlarge(false)
     box.firstElementChild.textContent = message
     box.hidden = retry.hidden = false
-    byId('ride-hint').textContent = '3D 暂未启动，仍可看宣传片'
+    byId('ride-hint').textContent = '3D 暂未启动，请重试或打开独立 3D'
+  }
+  function monitor() {
+    clearTimeout(startupTimer)
+    startupTimer = setTimeout(() => error('3D 场景没有响应，请检查网络后重试。'), 45000)
   }
   function start() {
-    failed = false
     box.hidden = retry.hidden = true
     load.hidden = false
     load.textContent = '载入 3D'
-    byId('ride-hint').textContent = '一圈 6 分钟 · 3D 首次载入约 81 MiB'
-    first = selected
-    frame = document.createElement('iframe')
-    frame.id = 'lake-card'
-    frame.title = 'Claude 大小姐和大肥鱼的四季环湖 3D 骑行'
-    frame.inert = true
-    frame.allow = 'autoplay'
-    const src = file ? '../湖光来信.html' : 'ride/card.html'
-    frame.src = src + '?card=1&autoplay=0&region=' + buttons[first].dataset.season
-    screen.prepend(frame)
-    startupTimer = setTimeout(() => error('播放器没有响应，请检查网络后重试。'), 45000)
+    byId('ride-hint').textContent = '一圈 6 分钟 · 载入后自动铺满网页'
+    frame.src = (file ? '../湖光来信.html' : 'ride/card.html') + '?card=1&v=6'
+    monitor()
+  }
+  // A direct arrival gets one entrance. Never pull someone back from the journal.
+  function openOnArrival() {
+    if (!autoOpen || document.hidden || !screen.classList.contains('live')) return
+    autoOpen = false
+    const bounds = screen.getBoundingClientRect()
+    if (!viewer.open && !location.hash && bounds.top >= -1 && bounds.top < innerHeight) enlarge(true)
   }
   function display() {
-    const visible = (inView || expanded) && !document.hidden && !cinema.open && !viewer.open
-    if (visible && !frame && !failed) start()
+    const visible = (inView || expanded) && !document.hidden && !viewer.open
+    if (visible && !frame.hasAttribute('src')) start()
     if (ready) {
       frame.inert = !expanded
       send('display',{visible,expanded})
+      openOnArrival()
     }
   }
   retry.onclick = start
-  play.onclick = () => send('play')
+  play.onclick = () => {
+    autoOpen = false
+    send('play')
+  }
   sound.onclick = () => send('sound')
 
   addEventListener('message', event => {
-    if (!frame || event.source !== frame.contentWindow) return
+    if (event.source !== frame.contentWindow) return
     if (event.origin !== location.origin && !(file && event.origin === 'null')) return
     const data = event.data
     switch (data?.postcard) {
       case 'loading':
-        clearTimeout(startupTimer)
-        if (!ready && data.message) {
+        if (ready) break
+        monitor()
+        if (data.message) {
           const progress = data.message.match(/\d+%/)
           load.textContent = progress ? '3D ' + progress[0] : '场景绘制中'
           if (expanded) {
@@ -124,9 +150,10 @@ function mountCard() {
         error(data.message)
         break
       case 'ready':
+        if (ready) break
         clearTimeout(startupTimer)
         ready = true
-        if (selected !== first) send('season',{seconds:seconds[selected]})
+        if (requested) send('season', requested)
         display()
         break
       case 'position':
@@ -135,14 +162,18 @@ function mountCard() {
           screen.classList.add('live')
           box.hidden = load.hidden = true
           play.hidden = sound.hidden = false
-          byId('ride-hint').textContent = '一圈 6 分钟 · 点扬声器听配乐'
+          byId('ride-hint').textContent = '实时 3D · 一圈 6 分钟 · 点画面放大'
           if (expanded) frame.focus({preventScroll:true})
+          else if (autoOpen) {
+            // Let the first small moving frame replace the still before the flight.
+            Promise.allSettled(still.getAnimations().map(animation => animation.finished)).then(openOnArrival)
+          }
         }
         clock(data.seconds)
         play.classList.toggle('paused',!data.playing)
         label(play, data.playing ? '暂停骑行' : '继续骑行')
         sound.setAttribute('aria-pressed', String(data.audible))
-        label(sound, data.audible ? '关闭配乐和鲸鲸声' : '开启配乐和鲸鲸声')
+        label(sound, data.audible ? '关闭配乐和大肥鱼配音' : '开启配乐和大肥鱼配音')
         break
       case 'exit':
         leave()
@@ -151,48 +182,81 @@ function mountCard() {
   })
   function enlarge(on) {
     if (on === expanded) return
+    autoOpen = false
+    entrance?.cancel()
+    const from = screen.getBoundingClientRect()
+    const angle = getComputedStyle(screen.parentElement).transform
+    const w = screen.offsetWidth, h = screen.offsetHeight
     expanded = on
     screen.classList.toggle('expanded', on)
-    label(full, on ? '退出全屏' : '全屏骑行')
+    for (const item of background) item.inert = on
+    canvasButton.hidden = on
+    label(full, on ? '返回小窗' : '铺满网页')
     display()
-    if (!failed && !ready) {
+    if (retry.hidden && !ready) {
       box.firstElementChild.textContent = load.textContent
       box.hidden = !on
     }
-    if (on) (ready ? frame : full).focus({preventScroll:true})
-    else focusBack.focus({preventScroll:true})
+    if (on) {
+      // Set the final WebGL size once. Clip the new aspect ratio inside the old
+      // postcard and move the whole layer without stretching either rider.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const to = screen.getBoundingClientRect()
+        const scale = Math.max(w/to.width, h/to.height)
+        const dx = from.left + from.width/2 - to.width/2
+        const dy = from.top + from.height/2 - to.height/2
+        const x = Math.max(0,(to.width-w/scale)/2)
+        const y = Math.max(0,(to.height-h/scale)/2)
+        entrance = screen.animate([
+          {transform:`translate(${dx}px,${dy}px) ${angle} scale(${scale})`,clipPath:`inset(${y}px ${x}px)`},
+          {transform:'none',clipPath:'inset(0px 0px)'}
+        ], {duration:680,easing:'cubic-bezier(.32,.04,.18,1)'})
+        // Give the camera the same eased progress as the moving frame. In a
+        // tall viewport it starts side-on, then turns as the sky opens up.
+        const flight = entrance
+        function follow() {
+          if (!expanded || flight !== entrance) return
+          const progress = flight.effect.getComputedTiming().progress ?? 1
+          send('reveal', {progress})
+          if (progress < 1) requestAnimationFrame(follow)
+        }
+        if (ready) follow()
+      }
+      const control = ready ? frame : full
+      control.focus({preventScroll:true})
+    } else (focusBack || canvasButton).focus({preventScroll:true})
   }
   function leave() {
-    if (document.fullscreenElement === screen) document.exitFullscreen()
-    else enlarge(false)
+    enlarge(false)
   }
   function enter(event) {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    if (event.currentTarget !== canvasButton && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)) return
     event.preventDefault()
     if (expanded) return leave()
     focusBack = event.currentTarget
-    if (document.fullscreenEnabled) screen.requestFullscreen().catch(() => enlarge(true))
-    else enlarge(true)
+    enlarge(true)
   }
+  canvasButton.addEventListener('click', enter)
   full.addEventListener('click', enter)
   depart.addEventListener('click', enter)
-  document.addEventListener('fullscreenchange', () => enlarge(document.fullscreenElement === screen))
   document.addEventListener('keydown', event => {
-    if (expanded && event.key === 'Escape') leave()
+    if (event.key !== 'Escape') return
+    autoOpen = false
+    leave()
   })
   document.addEventListener('visibilitychange', display)
   const modal = new MutationObserver(display)
-  for (const dialog of [cinema,viewer]) modal.observe(dialog, {attributes:true, attributeFilter:['open']})
-  const observe = new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .4
-    display()
-  }, {threshold:.4})
-  const observeCover = () => requestAnimationFrame(() => observe.observe(screen))
-  if (cover.complete) observeCover()
-  else {
-    cover.addEventListener('load', observeCover, {once:true})
-    cover.addEventListener('error', observeCover, {once:true})
+  modal.observe(viewer, {attributes:true, attributeFilter:['open']})
+  if (frame.hasAttribute('src')) {
+    monitor()
+    // Recover if the nested document finished while this script was still in flight.
+    frame.contentWindow.postMessage({postcard:'status'}, origin)
   }
+  // A jump back from the journal can cross both edges in one delivery.
+  new IntersectionObserver(entries => {
+    inView = entries.at(-1).isIntersecting
+    display()
+  }).observe(screen)
 }
 
 // Leave each photo as an ordinary link when scripts are unavailable.
@@ -254,130 +318,33 @@ viewer.addEventListener('click', event => {
 viewer.addEventListener('close', () => large.removeAttribute('src'))
 
 
-// Keep the film off the network until a visitor opens it.
-const cinema = byId('cinema')
-if (cinema) {
-  const versions = {
-    'one-take': { link: byId('short-film'), name: '一镜四季', length: '30 秒', poster: 'one-take' },
-    film: { link: byId('watch'), name: '晴岚', length: '64 秒', poster: 'poster' }
-  }
-  const choices = Array.from(cinema.querySelectorAll('[data-version]'))
-  let current, request = 0
-  const film = cinema.querySelector('video')
-  const tip = cinema.querySelector('[role="status"]')
-  const message = tip.textContent
-  const captions = film.querySelector('track')
-  // On a narrow screen the native controls can push captions over the eyes.
-  const narrow = matchMedia('(max-width:520px)')
-  function placeCaptions() {
-    const cues = captions.track.cues
-    if (!cues) return
-    for (const cue of cues) {
-      cue.snapToLines = !narrow.matches
-      cue.line = narrow.matches ? 6 : 'auto'
-    }
-  }
-  captions.addEventListener('load', placeCaptions)
-  film.textTracks.addEventListener('change', placeCaptions)
-  narrow.addEventListener('change', placeCaptions)
-
+if (byId('ride-screen')) {
+  mountCard()
   const whale = byId('whale')
+  const greeting = byId('hear-whale')
   const call = new Audio()
+  let actor = whale
   let take = 0
-  whale.addEventListener('click', event => {
+  for (const anchor of [whale, greeting]) anchor.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
     event.preventDefault()
+    actor.classList.remove('speaking')
+    actor = anchor
     call.src = 'film/whale-' + (take + 1) + '.mp3'
     call.play().then(() => {
       take = (take + 1) % 3
     }).catch(error => {
-      if (error.name !== 'AbortError') whale.title = '未能播放，请点击重试'
+      if (error.name !== 'AbortError') anchor.title = '未能播放，请点击重试'
     })
   })
   call.onplaying = () => {
-    whale.classList.add('speaking')
-    whale.title = '再听一次，换一种语气'
+    actor.classList.add('speaking')
+    actor.title = '再听一次，换一种语气'
   }
-  call.onpause = call.onerror = () => whale.classList.remove('speaking')
+  call.onpause = call.onerror = () => actor.classList.remove('speaking')
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) call.pause()
   })
-  // Ask about 60 fps before selecting a stream. No media URLs are attached
-  // until the visitor opens the film.
-  const video = {
-    contentType: 'video/mp4; codecs="av01.0.09M.10"',
-    width: 1920, height: 1080, bitrate: 8000000, framerate: 60
-  }
-  const audio = { contentType: 'audio/mp4; codecs="mp4a.40.2"', channels: '2', bitrate: 192000, samplerate: 48000 }
-  const canUseAV1 = navigator.mediaCapabilities && film.canPlayType(video.contentType)
-    ? navigator.mediaCapabilities.decodingInfo({ type: 'file', video, audio })
-      .then(info => info.supported && info.smooth, () => false)
-    : Promise.resolve(false)
-
-  function playFilm(url) {
-    if (!cinema.open) return
-    film.src = url
-    film.play().catch(error => {
-      if (error.name === 'NotAllowedError') tip.textContent = '点播放，听她喊鲸鲸。'
-      else if (error.name !== 'AbortError' && !film.error) tip.textContent = '影片未能播放，请重新打开。'
-    })
-  }
-  film.onerror = () => {
-    if (!cinema.open) return
-    const link = versions[current].link
-    if (film.getAttribute('src') === link.dataset.compact) playFilm(link.href)
-    else tip.textContent = '影片未能载入，请重新打开。'
-  }
-  film.onplaying = () => { tip.textContent = message }
-  function project(key) {
-    if (cinema.open && current === key) return
-    const id = ++request
-    current = key
-    const version = versions[key]
-    const { link, name, length, poster } = version
-    call.pause()
-    film.pause()
-    tip.textContent = message
-    byId('film-title').querySelector('span').textContent = '· ' + name
-    for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.version === key))
-    film.poster = 'film/' + poster + '.webp'
-    film.setAttribute('aria-label', '湖光来信 · ' + name + '，时长 ' + length)
-    if (location.protocol !== 'file:') captions.src = link.href.replace(/\.mp4$/, '.zh.vtt')
-    if (!cinema.open) cinema.showModal()
-    canUseAV1.then(compact => {
-      if (id === request) playFilm(compact ? link.dataset.compact : link.href)
-    })
-  }
-  for (const link of document.querySelectorAll('a[data-film]')) {
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-      event.preventDefault()
-      project(link.dataset.film)
-    })
-  }
-  for (const button of choices) button.addEventListener('click', () => {
-    project(button.dataset.version)
-    if (Object.hasOwn(versions, location.hash.slice(1))) history.replaceState(null, '', '#' + current)
-  })
-  cinema.addEventListener('click', event => {
-    if (event.target === cinema) cinema.close()
-  })
-  cinema.addEventListener('close', () => {
-    request++
-    film.pause()
-    film.removeAttribute('src')
-    film.load()
-    if (Object.hasOwn(versions, location.hash.slice(1))) history.replaceState(null, '', location.href.split('#')[0])
-  })
-  function followFilmLink() {
-    const key = location.hash.slice(1)
-    if (Object.hasOwn(versions, key)) {
-      project(key)
-    } else if (cinema.open) cinema.close()
-  }
-  addEventListener('hashchange', followFilmLink)
-  followFilmLink()
-  mountCard()
 }
 
 // Index the author's messages only. Captions and editorial notes stay separate.
@@ -485,6 +452,27 @@ if (worklog) {
   const steps = Array.from(worklog.querySelectorAll('.step'))
   const records = steps.map(step => step.querySelector('.record'))
   const spread = matchMedia('(min-width:921px) and (min-height:610px)')
+  // On wide screens the plates all occupy the same sticky grid cell.
+  // Observe the corresponding text, so only nearby photographs download.
+  const nearby = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting) continue
+      target.closest('.step').classList.add('illustrated')
+      nearby.unobserve(target)
+    }
+  }, {rootMargin:'100px 0px 40px'})
+  function watchPlates() {
+    nearby.disconnect()
+    for (const step of steps) {
+      if (step.classList.contains('illustrated')) continue
+      const link = step.querySelector('.expand')
+      const img = link.querySelector('img')
+      link.style.setProperty('--ratio', img.getAttribute('width') + ' / ' + img.getAttribute('height'))
+      nearby.observe(spread.matches ? step.querySelector('.record') : step)
+    }
+  }
+  watchPlates()
+  spread.addEventListener('change', watchPlates)
   let current
   function showPlate() {
     if (!spread.matches) return
@@ -495,6 +483,7 @@ if (worklog) {
     step.classList.add('current')
     current = step
   }
+  worklog.style.setProperty('--steps', steps.length)
   worklog.classList.add('enhanced')
   addEventListener('scroll', showPlate, {passive:true})
   addEventListener('resize', showPlate)

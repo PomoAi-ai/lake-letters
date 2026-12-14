@@ -359,7 +359,7 @@ body:not(.ready) .selector, .ui-hidden .selector {display:none;}
 }
 #bank, #study {
   left:auto;
-  right:calc(var(--right) + var(--tools) * var(--target) + 10px);
+  right:calc(var(--right) + var(--tools) * var(--target) + var(--return-space,0px) + 10px);
   transform:none;
 }
 #bank select {width:128px;padding:0 28px 0 40px}
@@ -371,7 +371,7 @@ body:not(.ready) .selector, .ui-hidden .selector {display:none;}
   .selector svg {right:6px;width:14px}
 }
 @media (max-width:389px) {
-  body:has(#study:not([hidden])) .tools [data-action="fullscreen"] {display:none}
+  body:not(.postcard):has(#study:not([hidden])) .tools [data-action="fullscreen"] {display:none}
   body:has(#study:not([hidden])) {--tools:5}
   .selector select {font-size:12px;padding:0 21px 0 6px}
 }
@@ -388,7 +388,7 @@ body:not(.ready) .selector, .ui-hidden .selector {display:none;}
   #bank select {width:84px;padding:0 22px 0 9px}
 }
 @media (max-width:299px) {
-  .tools [data-action="fullscreen"] {display:none}
+  body:not(.postcard) .tools [data-action="fullscreen"], .postcard .tools [data-action="out"] {display:none}
 }
 
 #axes {
@@ -409,9 +409,18 @@ body:has(#axes:not([hidden])) h1 {display:none}
 }
 
 .ui-hidden #axes, body:not(.ready) #axes {display:none}
-/* Fullscreen is hosted by the homepage. The control also closes its
-   viewport-sized alternative on phones without a fullscreen API. */
-.postcard .tools [data-action="fullscreen"] { display:grid }
+/* Keep controls clear of the riders until the frame has opened around them. */
+@media (prefers-reduced-motion: no-preference) {
+  .postcard :is(h1,.tools,.selector,nav) {transition:opacity .2s ease-out}
+  .postcard.arriving :is(h1,.tools,.selector,nav) {opacity:0;pointer-events:none;transition:none}
+}
+/* The postcard fills the page only. Keep its return control recognisable. */
+.postcard .tools [data-action="fullscreen"] { display:flex; align-items:center; justify-content:center; color:#ab421e }
+@media (min-width:840px) {
+  .postcard { --return-space:60px }
+  .postcard .tools [data-action="fullscreen"] { width:calc(var(--target) + var(--return-space)); gap:5px; font-size:14px; font-weight:600 }
+  .postcard .tools [data-action="fullscreen"]::after { content:"返回小窗" }
+}
 @media(max-width:389px) {
   .postcard:has(#study:not([hidden])) .tools [data-action="out"] { display:none }
 }

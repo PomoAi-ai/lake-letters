@@ -5,20 +5,25 @@ export const strandsPerRow=16
 // neighbours together so it cannot just transfer the crease one step back.
 function soften(points,work,mask,angleLimit) {
   const end=points.length-3
+  let first=3,last=end-3
   for(let pass=0;pass<4096;pass++){
-    let clean=true
-    for(let j=3;j<end;j+=3) {
+    let left=end,right=0
+    for(let j=first;j<=last;j+=3) {
       const x=points[j]-points[j-3],y=points[j+1]-points[j-2],z=points[j+2]-points[j-1]
       const a=points[j+3]-points[j],b=points[j+4]-points[j+1],c=points[j+5]-points[j+2]
       const p=x*x+y*y+z*z,q=a*a+b*b+c*c
       const limit=1-Math.min(angleLimit,.5*Math.min(p,q)/(.00046**2))
       if(a*x+b*y+c*z>=limit*Math.sqrt(p*q))continue
       mask[j-3]=mask[j]=mask[j+3]=1
-      clean=false
+      left=Math.min(left,j)
+      right=j
     }
-    if(clean)return
+    if(!right)return
+    // Only the moved samples and the angles touching them can change.
+    first=Math.max(3,left-6)
+    last=Math.min(end-3,right+6)
     work.set(points)
-    for(let j=3;j<end;j+=3)if(mask[j]){
+    for(let j=first;j<=last;j+=3)if(mask[j]){
       mask[j]=0
       for(let k=j;k<j+3;k++)points[k]+=.32*(work[k-3]+work[k+3]-2*work[k])
     }

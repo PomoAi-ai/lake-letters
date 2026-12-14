@@ -95,42 +95,46 @@ void main() {
   float bulb=fract(seed.y*24.76+seed.w*52.);
   #ifdef MAPLE
     float growth=smoothstep(bulb*.824,bulb*.824+.168,year.x);
-    float radius=.024+.034*size;
+    float radius=.029+.044*size;
   #else
     float growth=smoothstep(bulb*.824,bulb*.824+.168,year.z);
-    float radius=.017+.017*size;
+    float radius=.023+.021*size;
   #endif
   #ifdef DRIFT
-    vec3 box=vec3(21.,8.4,21.);
-    float id=fract(seed.w*33.7);
-    float wave=cycle*floor(113.+129.*id)+spin;
+    // Give the large tumbling petals a shorter orbit near the road. The back
+    // layer stays small, so the foreground keeps a distinct sense of speed.
+    float nearWind=step(.72,fract(seed.x*31.731+seed.w));
+    vec3 box=mix(vec3(19.,7.8,19.),vec3(12.,6.6,12.),nearWind);
+    radius*=1.+.52*nearWind;
+    float wave=cycle*floor(113.+129.*fract(seed.w*33.7))+spin;
     float wobble=cycle*floor(46.+seed.z*79.)+tilt;
     float angle=tau*seed.x;
     // Continuous trajectories in world space. Wrap only outside the
     // feathered cell. Flutter recedes and then falls in the eddy.
-    vec3 rate=vec3(floor(6.+seed.w*8.),-floor(17.+12.*seed.y),floor(2.+seed.z*5.));
+    vec3 rate=vec3(floor(14.+seed.w*17.),-floor(21.+15.*seed.y),floor(2.+seed.z*5.));
     #ifdef MAPLE
       rate.y-=6.;
     #endif
     vec3 sway=vec3(.315*sin(wobble)+.13*cos(wave),.168*cos(wobble)+.038*sin(wave),
                    .41*cos(wobble+angle)+.119*sin(wave));
+    sway+=vec3(.871,.224,.376)*sin(29.*cycle+seed.z*.87);
     vec3 delta=(fract(seed.xyz+rate*loop+(sway-cameraPosition)/box+.5)-.5)*box;
     place=cameraPosition+delta;
     float depth=length(delta);
     float height=(riderInverse*vec4(place,1.)).y;
-    growth*=smoothstep(.09,.32,height)*(1.-smoothstep(7.6,10.3,max(2.5*abs(delta.y),length(delta.xz))));
-    growth*=smoothstep(.85,1.93,depth);
+    growth*=smoothstep(.09,.32,height)*(1.-smoothstep(.36,.495,max(abs(delta.y)/box.y,length(delta.xz)/box.x)));
+    growth*=smoothstep(.75,1.68,depth);
     vec3 eye=(riderInverse*vec4(cameraPosition,1.)).xyz;
     vec3 ray=mat3(riderInverse)*normalize(delta);
     float face=min(distanceToFace(vec3(-.018,1.526,0.),eye,ray,depth),
                    distanceToFace(vec3(-.812,1.126,.03),eye,ray,depth));
-    growth*=smoothstep(.187,.345,face);
-    growth*=1.-.86*air.y;
+    growth*=smoothstep(.151,.28,face);
+    growth*=1.-.79*air.y;
     blade.y-=.58;
     blade.xy=rot(spin+cycle*floor(61.+seed.y*229.))*blade.xy;
     blade.yz=rot(.918+.684*cos(wave)+tilt)*blade.yz;
     blade.xz=rot(angle+.54*sin(wobble))*blade.xz;
-    glow=.84+.16*cos(wave+.38);
+    glow=.88+.22*cos(wave+.38);
   #else
     place=home;
     float range=distance(cameraPosition,home);
@@ -290,7 +294,7 @@ export function fourSeasons(scene,scenery,shared,reflections) {
   for(const maple of [false,true]) {
     for(const kind of ['BRANCH','DRIFT','GROUND']){
       const records=kind==='BRANCH'?buds:kind==='GROUND'?path:null
-      const capacity=records?records.reduce((n,a)=>n+a.points.length/3,0):(maple?1410:2710)
+      const capacity=records?records.reduce((n,a)=>n+a.points.length/3,0):(maple?4600:8520)
       const mesh=bouquet(shared,random,maple,kind,capacity)
       if(kind==='BRANCH')mesh.layers.enable(reflections)
       layers.push({mesh,maple,records})

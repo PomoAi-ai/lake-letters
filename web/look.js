@@ -1,4 +1,5 @@
 import { copper } from './copper.js'
+import { wetFabric } from './damp.js'
 import { blueWind, trailingWind } from './hair.js'
 import { fabric, dressStyle } from './fabric.js'
 import { indigo, whaleStyle } from './indigo.js'
@@ -190,6 +191,7 @@ float contact() {
 ${atmosphere}
 ${groundWeather}
 ${weatherTint}
+${wetFabric}
 vec3 paint() {
   if(style==6) return pigment * 1.32;
   vec3 n = normalize(N);
@@ -413,7 +415,7 @@ void main() {
   vec3 c=paint();
   if(part>6)c=morning(c);
   else {
-    c=lakeLight(c,air);
+    c=raincoat(lakeLight(c,air));
     if(air.y>.0 && (part==2 || style==20 || metal>.31)) {
       vec3 v=normalize(cameraPosition-P);
       float sky=reflect(-v,normalize(N)).y;
@@ -507,6 +509,19 @@ function surface(name,part) {
   return 0
 }
 
+// A player uses one WebGL context. These immutable meshes only move in
+// shaders. Drop their CPU arrays after upload, retaining the bounds and
+// attribute layouts. Face studies and joint animation still need their data.
+function releaseArray() { this.array = null }
+
+function staticBuffers({index, attributes}) {
+  index.onUpload(releaseArray)
+  for (const attr of Object.values(attributes)) {
+    const buffer = attr.isInterleavedBufferAttribute ? attr.data : attr
+    buffer.onUpload(releaseArray)
+  }
+}
+
 export function lightExhibit(renderer, scene, model, mountains) {
   const near = shadowMap(renderer,scene,moving,3.35,2048)
   const far = shadowMap(renderer,scene,fixed,900,4096)
@@ -544,6 +559,7 @@ export function lightExhibit(renderer, scene, model, mountains) {
       hullPositions=mesh.material.uniforms.hulls
       return
     }
+    if(part>6 || mesh.geometry.attributes._comb || ink.name.startsWith('Filaments')) staticBuffers(mesh.geometry)
     // The 0.1–0.3 mm filaments remain in the colour pass. Each lock's
     // underlying solid casts its shadow at the 1.64 mm shadow texel pitch.
     if(part<=6) {
